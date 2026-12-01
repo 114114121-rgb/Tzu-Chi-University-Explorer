@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tzu Chi University: Campus Explorer Puzzle</title>
+  <title>Tzu Chi University - Campus Explorer Puzzle</title>
 
-  <!-- Google Fonts: Fraunces (Editorial Display), Plus Jakarta Sans (Clean UI), JetBrains Mono (Stats) -->
+  <!-- Google Fonts: Fraunces (Warm Editorial Serif) & Plus Jakarta Sans (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,38 +19,30 @@
           fontFamily: {
             display: ['"Fraunces"', 'Georgia', 'serif'],
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             cream: {
-              50: '#FFFDF9',
-              100: '#FAF6F0',
-              200: '#F3ECE1',
-              300: '#E6DDD0',
+              50: '#FDFBF7',
+              100: '#FAF7F2',
+              200: '#F2ECE1',
+              300: '#E5DCCB',
             },
             sage: {
-              100: '#E5EFEA',
-              200: '#C8DDD3',
-              500: '#4F7363',
-              600: '#3E5C4E',
-              700: '#2E463B',
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              500: '#5C8067',
+              600: '#4E6E58',
+              700: '#3D5745',
             },
             terracotta: {
-              100: '#F8E6DC',
-              400: '#D9936C',
-              500: '#C87D55',
-              600: '#B06740',
+              400: '#D98268',
+              500: '#C86D51',
+              600: '#B05A3F',
             },
             walnut: {
-              300: '#C4B19E',
-              600: '#6E4E37',
-              700: '#543A28',
-              800: '#3D2A1D',
-            },
-            ink: {
-              500: '#756A60',
-              700: '#4D443C',
-              900: '#2C2621',
+              700: '#5C4B41',
+              800: '#4A3B33',
+              900: '#3D312A',
             }
           }
         }
@@ -59,602 +51,477 @@
   </script>
 
   <style>
-    /* Warm Paper & Linen Background */
+    /* Cozy Warm Cream & Wood Aesthetic */
     body {
-      background-color: #FAF6F0;
+      background-color: #FAF7F2;
       background-image:
-        radial-gradient(rgba(110, 78, 55, 0.06) 1px, transparent 1px),
-        linear-gradient(180deg, #FAF6F0 0%, #F3ECE1 100%);
-      background-size: 20px 20px, 100% 100%;
-      color: #2C2621;
+        radial-gradient(at 15% 10%, rgba(200, 109, 81, 0.07) 0px, transparent 48%),
+        radial-gradient(at 85% 90%, rgba(78, 110, 88, 0.08) 0px, transparent 52%);
+      color: #3D312A;
       min-height: 100vh;
       overflow-x: hidden;
-      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Interactive Map Pins */
+    /* Smooth In-Place Scale Pop for Campus Map Pins (No Upward Jumping) */
     .map-pin-group {
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .map-pin-group:hover {
-      transform: translateY(-6px) scale(1.04);
+      outline: none;
     }
 
-    @keyframes pinFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .pin-marker {
-      animation: pinFloat 3.2s ease-in-out infinite;
+    .map-pin-group .pin-pop {
+      transform-box: fill-box;
+      transform-origin: center center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease;
     }
 
-    /* Tactile Cozy Buttons */
+    .map-pin-group:hover .pin-pop,
+    .map-pin-group:focus-visible .pin-pop {
+      transform: scale(1.16);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Soft Pulse Halo around Campus Pins */
+    @keyframes pinPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.15; transform: scale(1.32); }
+    }
+
+    .pin-halo {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: pinPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Tactile Button Feedback */
     .btn-cozy {
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-    .btn-cozy:hover:not(:disabled) {
-      transform: translateY(-1px);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-cozy:active:not(:disabled) {
-      transform: translateY(1px) scale(0.985);
+      transform: translateY(1.5px) scale(0.985);
     }
 
-    /* Polaroid Photo Card */
-    .polaroid-card {
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-    }
-    .polaroid-card:hover {
-      transform: translateY(-5px) rotate(0.4deg);
-      box-shadow: 0 18px 34px -10px rgba(44, 38, 33, 0.18);
-    }
-
-    /* Jigsaw Interactive Canvas */
+    /* Jigsaw Canvas Touch Lock */
     #jigsaw-canvas {
       touch-action: none;
-      cursor: grab;
       display: block;
       width: 100%;
       height: 100%;
     }
-    #jigsaw-canvas:active {
-      cursor: grabbing;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #F3ECE1; }
-    ::-webkit-scrollbar-thumb { background: #C4B19E; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #6E4E37; }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-terracotta-400/30 selection:text-ink-900">
-
-  <!-- Hidden File Input for Uploading Custom Campus Photos -->
-  <input id="custom-photo-input" type="file" accept="image/*" class="hidden" />
+<body class="font-sans antialiased selection:bg-terracotta-500/20 selection:text-walnut-900">
 
   <!-- ======================================================================= -->
-  <!-- PERSISTENT COZY NAVIGATION HEADER                                       -->
+  <!-- TOP NAVIGATION BAR & COZY LO-FI BGM CONTROLS                            -->
   <!-- ======================================================================= -->
-  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-walnut-600/15 px-3 sm:px-6 py-2.5 shadow-2xs">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-walnut-900/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Brand Identity & Breadcrumb -->
-      <div class="flex items-center gap-2.5">
-        <button id="btn-home-logo" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-sage-500 text-cream-50 flex items-center justify-center shadow-sm group-hover:bg-sage-600 transition-colors shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3C8 7 6 11 6 14a6 6 0 0 0 12 0c0-3-2-7-6-11z"/>
-              <path d="M12 14v7"/>
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="font-display font-bold text-base sm:text-lg text-ink-900 leading-tight">
-                Tzu Chi University
-              </span>
-              <span class="hidden md:inline-block px-2 py-0.5 rounded-full bg-terracotta-100 text-terracotta-600 font-mono text-[10px] font-bold uppercase">
-                Hualien
-              </span>
-            </div>
-            <p id="header-breadcrumb" class="text-[11px] sm:text-xs text-ink-500 font-medium">
-              Campus Map &bull; Select Zhongyang, Jianguo, or Jieren
-            </p>
-          </div>
-        </button>
-      </div>
+      <!-- Brand Identity -->
+      <button id="btn-home-logo" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-sage-600 text-cream-50 flex items-center justify-center shadow-sm group-hover:bg-sage-700 transition-colors shrink-0">
+          <!-- Lotus / Mountain Campus Emblem SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c-2.5 3.5-3.5 6.5-3.5 9.5a3.5 3.5 0 0 0 7 0c0-3-1-6-3.5-9.5z"/>
+            <path d="M5 12c0 4 3 7 7 7s7-3 7-7"/>
+            <path d="M3 19h18"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-xl text-walnut-900 leading-tight">
+            Tzu Chi University
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-walnut-700/80">
+            Campus Explorer Jigsaw Puzzle &bull; Hualien
+          </p>
+        </div>
+      </button>
 
-      <!-- Right Controls: Progress, Photo Checklist, Music & SFX -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <div class="px-3 py-1.5 rounded-xl bg-sage-100 border border-sage-500/30 text-sage-700 font-mono text-xs font-bold flex items-center gap-1.5">
-          <span>🧭</span>
-          <span id="global-progress-text">0 / 18 Explored</span>
+      <!-- Progress Badge & Cozy Audio Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream-200/80 border border-walnut-900/10 text-xs font-bold text-walnut-800">
+          <span>🧩</span>
+          <span id="global-progress-text">0 / 18 Areas Solved</span>
         </div>
 
-        <button id="btn-photo-guide" type="button"
-          class="btn-cozy px-2.5 sm:px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300/70 border border-walnut-600/20 text-ink-700 font-bold text-xs flex items-center gap-1.5">
-          <span>📷</span>
-          <span class="hidden sm:inline">Photo Checklist</span>
-        </button>
-
-        <button id="btn-toggle-music" type="button"
-          class="btn-cozy px-2.5 sm:px-3 py-1.5 rounded-xl bg-terracotta-100 hover:bg-terracotta-400/25 border border-terracotta-500/30 text-walnut-800 font-bold text-xs flex items-center gap-1">
-          <span id="music-icon">🎵</span>
-          <span id="music-label">Cozy BGM: ON</span>
-        </button>
-
-        <button id="btn-toggle-sfx" type="button" title="Toggle Sound Effects"
-          class="btn-cozy px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-walnut-600/20 text-ink-700 font-bold text-xs">
-          <span id="sfx-icon">🔊</span>
+        <button id="btn-toggle-bgm" type="button"
+          class="btn-cozy inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300/80 border border-walnut-900/15 text-walnut-900 font-bold text-xs sm:text-sm shadow-2xs">
+          <span id="bgm-icon" class="text-base">🎵</span>
+          <span id="bgm-label">Cozy BGM: Off</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ======================================================================= -->
-  <!-- SCREEN 1: ACCURATE HUALIEN CAMPUS MAP & 3-CAMPUS SELECTOR               -->
+  <!-- SCREEN 1: TZU CHI UNIVERSITY CAMPUS MAP (PIN A, B, C)                   -->
   <!-- ======================================================================= -->
-  <main id="screen-map" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+  <main id="screen-map" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
     
-    <!-- Intro Banner & Overall Progress -->
-    <div class="bg-cream-50 rounded-3xl border border-walnut-600/20 p-4 sm:p-6 shadow-xs mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="max-w-2xl">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 text-xs font-bold uppercase tracking-wider mb-1.5">
-          <span>🌿</span> Hualien Interactive Campus Tour
+    <!-- Intro Banner -->
+    <div class="text-center max-w-2xl mx-auto mb-5 sm:mb-7">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-bold tracking-wide uppercase mb-2 border border-sage-600/15">
+        📍 Hualien Campus Guide
+      </span>
+      <h2 class="font-display font-bold text-2xl sm:text-4xl text-walnut-900 tracking-tight">
+        Explore Our Three Campuses
+      </h2>
+      <p class="text-xs sm:text-sm text-walnut-700 mt-1.5 leading-relaxed">
+        Click any campus pin (<strong class="text-terracotta-600">A</strong>, <strong class="text-terracotta-600">B</strong>, or <strong class="text-terracotta-600">C</strong>) on the map below to choose from 6 campus areas and assemble their jigsaw puzzles.
+      </p>
+    </div>
+
+    <!-- Framed Interactive Campus Map Card -->
+    <div class="bg-cream-50 rounded-3xl p-3 sm:p-5 shadow-md border border-walnut-900/15 mb-6">
+      
+      <!-- Thin-Bordered Map Header Bar -->
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 mb-3 rounded-2xl bg-cream-100 border border-walnut-900/15">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-terracotta-500"></span>
+          <h3 class="font-display font-bold text-sm sm:text-base text-walnut-900">
+            Tzu Chi University Campus Map
+          </h3>
         </div>
-        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink-900 tracking-tight">
-          Choose a Tzu Chi University Campus
-        </h1>
-        <p class="text-xs sm:text-sm text-ink-700 mt-1 leading-relaxed">
-          Click any campus pin on the Hualien map below&mdash;<strong>Zhongyang (A)</strong>, <strong>Jianguo (B)</strong>, or <strong>Jieren (C)</strong>&mdash;to explore 6 everyday school areas and piece together interlocking jigsaw puzzles.
-        </p>
       </div>
 
-      <!-- Overall Completion Meter -->
-      <div class="bg-cream-100 rounded-2xl border border-walnut-600/20 p-3.5 sm:w-72 shrink-0">
-        <div class="flex items-center justify-between text-xs font-bold text-ink-700 mb-1.5">
-          <span>Campus Passport</span>
-          <span id="map-progress-pct" class="font-mono text-sage-600">0%</span>
-        </div>
-        <div class="w-full h-2.5 bg-cream-300 rounded-full overflow-hidden">
-          <div id="map-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-        <div class="flex items-center justify-between mt-2 text-[11px] text-ink-500">
-          <span id="map-progress-sub">0 of 18 school areas solved</span>
-          <button id="btn-reset-progress" type="button" class="underline hover:text-terracotta-600 font-semibold">
-            Reset
-          </button>
-        </div>
+      <!-- Responsive SVG Map Container with Thin Frame Border -->
+      <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-walnut-900/20 bg-[#F3EDE0] shadow-inner">
+        <svg viewBox="0 0 1000 580" preserveAspectRatio="xMidYMid slice" class="w-full h-full block select-none">
+          <defs>
+            <!-- Subtle Daylight City Block Grid Pattern -->
+            <pattern id="city-blocks" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+              <rect width="35" height="35" fill="#E8DFCE" opacity="0.7" rx="3"/>
+            </pattern>
+            <filter id="pinShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3D312A" flood-opacity="0.28"/>
+            </filter>
+          </defs>
+
+          <!-- Base Bright Daylight Cartographic Background -->
+          <rect width="1000" height="580" fill="#F4EFE6"/>
+
+          <!-- Mountain / Foothill Contours on Top-Left (West Hualien) -->
+          <path d="M0 0 L420 0 Q340 120 220 175 L0 230 Z" fill="#DDE8DD"/>
+          <path d="M0 0 L280 0 Q210 90 110 130 L0 165 Z" fill="#CBE0CC"/>
+          <text x="58" y="155" fill="#2F593D" font-size="13" font-weight="800" font-family="sans-serif">Podangxipan Park</text>
+          <text x="58" y="172" fill="#4E6E58" font-size="11" font-weight="600" font-family="sans-serif">砂婆礑溪畔公園</text>
+
+          <!-- Urban District Blocks -->
+          <polygon points="160,260 470,220 690,150 860,260 760,560 220,560" fill="url(#city-blocks)"/>
+
+          <!-- Meilun River / Hualien Waterway (Southwest to Northeast Bend) -->
+          <path d="M0 245 Q160 235 285 215 Q420 192 520 155 Q640 110 780 55 L1000 10 L1000 42 L800 84 Q650 140 530 185 Q425 224 285 245 Q160 265 0 272 Z"
+                fill="#A5D8FF" stroke="#74C0FC" stroke-width="2"/>
+
+          <!-- Secondary Roads Network -->
+          <g stroke="#FFFFFF" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Shibi St & Fuguang St -->
+            <path d="M135 228 L385 180 L635 125"/>
+            <!-- Jici Rd -->
+            <path d="M195 292 L355 245 L445 255"/>
+            <!-- Jian'an St & Jianhua Rd -->
+            <path d="M525 340 L605 250 L725 220"/>
+            <!-- Section 1, Ji'an Rd & Taichang Rd -->
+            <path d="M325 560 L470 365"/>
+            <path d="M405 445 L560 520"/>
+            <!-- Beian St & Ziqiang Rd -->
+            <path d="M555 560 L645 405"/>
+            <path d="M685 560 L775 415"/>
+            <!-- Zhuangjing Rd -->
+            <path d="M745 365 L845 445"/>
+          </g>
+
+          <!-- Major Arterial Roads Casing & Warm Sunlight Fill -->
+          <g stroke="#E2C887" stroke-width="10.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M150 282 L530 398 L890 508"/>
+            <path d="M615 570 L745 365 L865 215 L995 75"/>
+            <path d="M635 125 L790 325 L945 495"/>
+          </g>
+          <g stroke="#FFF3BF" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Section 2, Jianguo Rd (Diagonal NW to SE) -->
+            <path d="M150 282 L530 398 L890 508"/>
+            <!-- Section 3 & 4, Zhongyang Rd (SW to NE past Station & Zhongyang Campus) -->
+            <path d="M615 570 L745 365 L865 215 L995 75"/>
+            <!-- Section 1, Zhongshan Rd -->
+            <path d="M635 125 L790 325 L945 495"/>
+          </g>
+
+          <!-- Road Labels & Landmarks -->
+          <g fill="#4A3B33" font-family="sans-serif" font-size="11.5" font-weight="700" opacity="0.9">
+            <text x="215" y="282" transform="rotate(-15 215 282)">Jici Rd</text>
+            <text x="165" y="218" transform="rotate(-11 165 218)">Shibi St</text>
+            <text x="515" y="138" transform="rotate(-14 515 138)">Fuguang St</text>
+            <text x="305" y="346" transform="rotate(17 305 346)">Section 2, Jianguo Rd</text>
+            <text x="642" y="518" transform="rotate(-56 642 518)">Section 3, Zhongyang Rd</text>
+            <text x="822" y="256" transform="rotate(-48 822 256)">Section 4, Zhongyang Rd</text>
+            <text x="668" y="196" transform="rotate(51 668 196)">Section 1, Zhongshan Rd</text>
+            <text x="538" y="318" transform="rotate(-46 538 318)">Jian'an St</text>
+            <text x="646" y="232" transform="rotate(-14 646 232)">Jianhua Rd</text>
+            <text x="358" y="498" transform="rotate(-52 358 498)">Section 1, Ji'an Rd</text>
+            <text x="432" y="476" transform="rotate(26 432 476)">Taichang Rd</text>
+            <text x="578" y="495" transform="rotate(-58 578 495)">Beian St</text>
+            <text x="708" y="505" transform="rotate(-56 708 505)">Ziqiang Rd</text>
+          </g>
+
+          <!-- Highway Route Shields -->
+          <g font-family="sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+            <rect x="616" y="114" width="32" height="18" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
+            <text x="632" y="126" fill="#334155">花15</text>
+
+            <rect x="424" y="152" width="42" height="18" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
+            <text x="445" y="164" fill="#334155">花15-1</text>
+
+            <rect x="85" y="218" width="32" height="18" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
+            <text x="101" y="230" fill="#334155">花22</text>
+
+            <rect x="802" y="418" width="32" height="18" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
+            <text x="818" y="430" fill="#334155">花25</text>
+          </g>
+
+          <!-- Reference Landmarks: Hualien Gangtian Temple & Hualien Train Station -->
+          <g>
+            <circle cx="672" cy="126" r="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+            <text x="672" y="130" text-anchor="middle" fill="#334155" font-size="11">⛩️</text>
+            <text x="690" y="124" fill="#3D312A" font-size="12" font-weight="800" font-family="sans-serif">Hualien Gangtian Temple</text>
+            <text x="690" y="139" fill="#5C4B41" font-size="10.5" font-weight="600" font-family="sans-serif">花蓮港天宮</text>
+          </g>
+
+          <g>
+            <circle cx="916" cy="355" r="13" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+            <circle cx="916" cy="355" r="5" fill="#334155"/>
+            <text x="896" y="352" text-anchor="end" fill="#3D312A" font-size="12.5" font-weight="800" font-family="sans-serif">Hualien Train Station</text>
+            <text x="896" y="368" text-anchor="end" fill="#5C4B41" font-size="11" font-weight="600" font-family="sans-serif">花蓮火車站</text>
+          </g>
+
+          <!-- =============================================================== -->
+          <!-- PIN B: JIANGUO CAMPUS (Sec. 2, Jianguo Rd.)                     -->
+          <!-- =============================================================== -->
+          <g class="map-pin-group" role="button" tabindex="0" aria-label="Select Jianguo Campus" data-campus="jianguo">
+            <g class="pin-pop" filter="url(#pinShadow)">
+              <circle cx="272" cy="306" r="24" fill="#C86D51" class="pin-halo"/>
+              <!-- Teardrop Marker -->
+              <path d="M272 308 C272 308, 252 284, 252 269 A20 20 0 1 1 292 269 C292 284, 272 308, 272 308 Z"
+                    fill="#C86D51" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="272" y="275" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">B</text>
+              <!-- Campus Name Pill -->
+              <rect x="192" y="315" width="160" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#3D312A" stroke-opacity="0.25" stroke-width="1.2"/>
+              <text x="272" y="331" text-anchor="middle" fill="#3D312A" font-family="sans-serif" font-size="11.5" font-weight="800">
+                Jianguo Campus (6)
+              </text>
+            </g>
+          </g>
+
+          <!-- =============================================================== -->
+          <!-- PIN C: JIEREN CAMPUS (Jieren St. near River Bend)               -->
+          <!-- =============================================================== -->
+          <g class="map-pin-group" role="button" tabindex="0" aria-label="Select Jieren Campus" data-campus="jieren">
+            <g class="pin-pop" filter="url(#pinShadow)">
+              <circle cx="436" cy="248" r="24" fill="#C86D51" class="pin-halo" style="animation-delay: 0.7s"/>
+              <!-- Teardrop Marker -->
+              <path d="M436 250 C436 250, 416 226, 416 211 A20 20 0 1 1 456 211 C456 226, 436 250, 436 250 Z"
+                    fill="#C86D51" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="436" y="217" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">C</text>
+              <!-- Campus Name Pill -->
+              <rect x="360" y="257" width="152" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#3D312A" stroke-opacity="0.25" stroke-width="1.2"/>
+              <text x="436" y="273" text-anchor="middle" fill="#3D312A" font-family="sans-serif" font-size="11.5" font-weight="800">
+                Jieren Campus (6)
+              </text>
+            </g>
+          </g>
+
+          <!-- =============================================================== -->
+          <!-- PIN A: ZHONGYANG CAMPUS (Sec. 3, Zhongyang Rd.)                 -->
+          <!-- =============================================================== -->
+          <g class="map-pin-group" role="button" tabindex="0" aria-label="Select Zhongyang Campus" data-campus="zhongyang">
+            <g class="pin-pop" filter="url(#pinShadow)">
+              <circle cx="742" cy="366" r="24" fill="#C86D51" class="pin-halo" style="animation-delay: 1.4s"/>
+              <!-- Teardrop Marker -->
+              <path d="M742 368 C742 368, 722 344, 722 329 A20 20 0 1 1 762 329 C762 344, 742 368, 742 368 Z"
+                    fill="#C86D51" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="742" y="335" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">A</text>
+              <!-- Campus Name Pill -->
+              <rect x="654" y="375" width="176" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#3D312A" stroke-opacity="0.25" stroke-width="1.2"/>
+              <text x="742" y="391" text-anchor="middle" fill="#3D312A" font-family="sans-serif" font-size="11.5" font-weight="800">
+                Zhongyang Campus (6)
+              </text>
+            </g>
+          </g>
+        </svg>
       </div>
     </div>
 
-    <!-- Map + Campus Selection Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      
-      <!-- ILLUSTRATED SVG MAP OF HUALIEN MATCHING EXACT GEOGRAPHY (7 Columns) -->
-      <div class="lg:col-span-7 bg-cream-50 rounded-3xl border-2 border-walnut-600/25 p-3 sm:p-4 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between px-1 pb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-walnut-600 flex items-center gap-1.5">
-            <span>🗺️</span> Hualien City &amp; Ji'an Campus Map
-          </span>
-          <span class="text-[11px] text-ink-500 font-medium">Click Pin A, B, or C to enter campus</span>
-        </div>
-
-        <div class="relative w-full aspect-[16/11] rounded-2xl overflow-hidden border border-walnut-600/20 bg-[#E8EFE7]">
-          <svg viewBox="0 0 800 550" class="w-full h-full" role="img" aria-label="Illustrated map of Hualien showing Zhongyang (A), Jianguo (B), and Jieren (C) campuses of Tzu Chi University">
-            <defs>
-              <linearGradient id="riverWater" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#B5D8E0"/>
-                <stop offset="100%" stop-color="#96C3CE"/>
-              </linearGradient>
-              <linearGradient id="foothillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#6B8F7E"/>
-                <stop offset="100%" stop-color="#9EB8A9"/>
-              </linearGradient>
-              <filter id="pinShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#2C2621" flood-opacity="0.28"/>
-              </filter>
-            </defs>
-
-            <!-- Base Hualien City Valley Ground -->
-            <rect width="800" height="550" fill="#ECEFE6"/>
-
-            <!-- Western Foothills & Podangxipan Park Green Belt (Left / Northwest) -->
-            <path d="M0 0 L315 0 L245 85 L155 150 L95 255 L110 385 L75 550 L0 550 Z" fill="url(#foothillGrad)" opacity="0.38"/>
-            <path d="M0 0 L185 0 L130 95 L65 180 L35 320 L0 420 Z" fill="#5E8372" opacity="0.35"/>
-
-            <!-- Subtle Urban Neighborhood Blocks -->
-            <g fill="#E2E6DA" opacity="0.75">
-              <polygon points="150,275 330,335 280,480 110,415"/>
-              <polygon points="355,345 555,410 515,525 315,460"/>
-              <polygon points="445,180 570,220 535,325 410,285"/>
-              <polygon points="620,255 775,205 785,435 605,465"/>
-            </g>
-
-            <!-- Meilun / Shabodang River (Running Top-Right Diagonally Down-Left) -->
-            <path d="M625 0 C565 45, 515 95, 445 128 C375 162, 315 168, 245 198 C175 228, 95 232, 0 215"
-                  stroke="url(#riverWater)" stroke-width="22" fill="none" stroke-linecap="round"/>
-            <path d="M625 0 C565 45, 515 95, 445 128 C375 162, 315 168, 245 198 C175 228, 95 232, 0 215"
-                  stroke="#E5F3F6" stroke-width="3" fill="none" stroke-dasharray="12 9" stroke-linecap="round"/>
-
-            <!-- Podangxipan Park Label (Far West along River) -->
-            <g transform="translate(52, 165)">
-              <rect x="-46" y="-12" width="128" height="28" rx="7" fill="#DCE8DF" stroke="#4F7363" stroke-width="1"/>
-              <text x="18" y="1" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" fill="#2E463B" text-anchor="middle">Podangxipan Park</text>
-              <text x="18" y="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="8.5" fill="#4F7363" text-anchor="middle">砂婆礑溪畔公園</text>
-            </g>
-
-            <!-- Hualien Train Station Railway Corridor (East / Right) -->
-            <path d="M745 0 L685 245 L625 550" stroke="#CFC7BC" stroke-width="14" fill="none"/>
-            <path d="M745 0 L685 245 L625 550" stroke="#756A60" stroke-width="2.5" fill="none" stroke-dasharray="8 6"/>
-
-            <!-- Secondary Local Streets (Thin Cream Roads) -->
-            <g stroke="#FAF6F0" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M505 88 L405 122 L285 112 L195 165 L115 182"/>
-              <path d="M295 225 L165 268 L95 255"/>
-              <path d="M605 222 L515 215 L455 265 L405 355"/>
-              <path d="M385 352 L285 545"/>
-              <path d="M335 338 L245 505"/>
-              <path d="M495 390 L415 545"/>
-              <path d="M625 365 L545 545"/>
-              <path d="M595 348 L675 415 L795 455"/>
-            </g>
-
-            <!-- Primary Arterial Roads (Thick Warm Cream Roads with Walnut Centerline) -->
-            <g stroke="#FFFDF9" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M755 35 L645 265 L592 355 L495 545"/>
-              <path d="M495 115 L555 215 L635 315 L795 395"/>
-              <path d="M95 245 L225 292 L385 348 L565 412 L795 485"/>
-            </g>
-            <g stroke="#D4BEA8" stroke-width="1.8" fill="none" stroke-dasharray="8 6">
-              <path d="M755 35 L645 265 L592 355 L495 545"/>
-              <path d="M495 115 L555 215 L635 315 L795 395"/>
-              <path d="M95 245 L225 292 L385 348 L565 412 L795 485"/>
-            </g>
-
-            <!-- Road & District Labels -->
-            <text x="535" y="468" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="10.5" fill="#543A28" transform="rotate(-62 535 468)">Sec. 3, Zhongyang Rd.</text>
-            <text x="688" y="182" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="10" fill="#543A28" transform="rotate(-62 688 182)">Sec. 4, Zhongyang Rd.</text>
-            <text x="275" y="324" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="10.5" fill="#543A28" transform="rotate(19 275 324)">Sec. 2, Jianguo Rd.</text>
-            <text x="558" y="205" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" fill="#543A28" transform="rotate(52 558 205)">Sec. 1, Zhongshan Rd.</text>
-            <text x="172" y="256" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" fill="#543A28" transform="rotate(-18 172 256)">Jici Rd.</text>
-            <text x="330" y="458" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" fill="#543A28" transform="rotate(-62 330 458)">Sec. 1, Ji'an Rd.</text>
-            <text x="438" y="268" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="9" fill="#6E4E37" transform="rotate(-48 438 268)">Jian'an St.</text>
-
-            <!-- Landmark Badges: Hualien Gangtian Temple & Hualien Train Station -->
-            <g transform="translate(535, 118)">
-              <circle cx="0" cy="0" r="10" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.5"/>
-              <text x="0" y="3.5" font-size="10" text-anchor="middle">⛩️</text>
-              <text x="15" y="3" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" fill="#4D443C">Hualien Gangtian Temple</text>
-            </g>
-
-            <g transform="translate(715, 345)">
-              <circle cx="0" cy="0" r="11" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.5"/>
-              <text x="0" y="4" font-size="11" text-anchor="middle">🚆</text>
-              <text x="0" y="21" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="9.5" fill="#2C2621" text-anchor="middle">Hualien Station</text>
-              <text x="0" y="31" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="8.5" fill="#756A60" text-anchor="middle">花蓮火車站</text>
-            </g>
-
-            <!-- Compass Rose (Bottom Left) -->
-            <g transform="translate(54, 495)">
-              <circle cx="0" cy="0" r="22" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.5" opacity="0.92"/>
-              <polygon points="0,-15 4,-4 0,-7 -4,-4" fill="#C87D55"/>
-              <polygon points="0,15 4,4 0,7 -4,4" fill="#6E4E37"/>
-              <text x="0" y="-25" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#6E4E37" text-anchor="middle">N</text>
-            </g>
-
-            <!-- PIN A: ZHONGYANG CAMPUS -->
-            <g class="map-pin-group" data-select-campus="zhongyang" transform="translate(592, 342)" filter="url(#pinShadow)">
-              <ellipse cx="0" cy="6" rx="20" ry="7" fill="#C87D55" opacity="0.28"/>
-              <g class="pin-marker">
-                <path d="M0 5 C-15 -11, -20 -22, -20 -34 A20 20 0 1 1 20 -34 C20 -22, 15 -11, 0 5 Z" fill="#C87D55" stroke="#FFFDF9" stroke-width="2.8"/>
-                <circle cx="0" cy="-34" r="8.5" fill="#FFFDF9"/>
-                <text x="0" y="-30" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#C87D55" text-anchor="middle">A</text>
-              </g>
-              <g transform="translate(-14, 16)">
-                <rect x="-78" y="0" width="156" height="35" rx="9" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.8"/>
-                <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#2C2621" text-anchor="middle">Zhongyang Campus</text>
-                <text id="pin-badge-zhongyang" x="0" y="27" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#4F7363" text-anchor="middle">0 / 6 Spots</text>
-              </g>
-            </g>
-
-            <!-- PIN B: JIANGUO CAMPUS -->
-            <g class="map-pin-group" data-select-campus="jianguo" transform="translate(218, 290)" filter="url(#pinShadow)">
-              <ellipse cx="0" cy="6" rx="20" ry="7" fill="#4F7363" opacity="0.28"/>
-              <g class="pin-marker">
-                <path d="M0 5 C-15 -11, -20 -22, -20 -34 A20 20 0 1 1 20 -34 C20 -22, 15 -11, 0 5 Z" fill="#4F7363" stroke="#FFFDF9" stroke-width="2.8"/>
-                <circle cx="0" cy="-34" r="8.5" fill="#FFFDF9"/>
-                <text x="0" y="-30" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#4F7363" text-anchor="middle">B</text>
-              </g>
-              <g transform="translate(0, 16)">
-                <rect x="-72" y="0" width="144" height="35" rx="9" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.8"/>
-                <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#2C2621" text-anchor="middle">Jianguo Campus</text>
-                <text id="pin-badge-jianguo" x="0" y="27" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#4F7363" text-anchor="middle">0 / 6 Spots</text>
-              </g>
-            </g>
-
-            <!-- PIN C: JIEREN CAMPUS -->
-            <g class="map-pin-group" data-select-campus="jieren" transform="translate(342, 232)" filter="url(#pinShadow)">
-              <ellipse cx="0" cy="6" rx="20" ry="7" fill="#6E4E37" opacity="0.28"/>
-              <g class="pin-marker">
-                <path d="M0 5 C-15 -11, -20 -22, -20 -34 A20 20 0 1 1 20 -34 C20 -22, 15 -11, 0 5 Z" fill="#6E4E37" stroke="#FFFDF9" stroke-width="2.8"/>
-                <circle cx="0" cy="-34" r="8.5" fill="#FFFDF9"/>
-                <text x="0" y="-30" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#6E4E37" text-anchor="middle">C</text>
-              </g>
-              <g transform="translate(22, 14)">
-                <rect x="-68" y="0" width="136" height="35" rx="9" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.8"/>
-                <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" fill="#2C2621" text-anchor="middle">Jieren Campus</text>
-                <text id="pin-badge-jieren" x="0" y="27" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5" fill="#4F7363" text-anchor="middle">0 / 6 Spots</text>
-              </g>
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      <!-- 3 CAMPUS DIRECTORY CARDS (5 Columns) -->
-      <div id="campus-cards-column" class="lg:col-span-5 flex flex-col justify-between gap-4">
-        <!-- Populated dynamically by JS -->
-      </div>
+    <!-- Quick-Select Campus Cards Below Map (Great for Mobile & Tablet Accessibility) -->
+    <div id="campus-quick-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Populated dynamically by JS -->
     </div>
   </main>
 
   <!-- ======================================================================= -->
-  <!-- SCREEN 2: CAMPUS SCHOOL AREAS SELECTION (6 SPOTS PER CAMPUS)            -->
+  <!-- SCREEN 2: CAMPUS AREA GALLERY (6 AREAS PER CAMPUS)                      -->
   <!-- ======================================================================= -->
-  <section id="screen-campus" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+  <section id="screen-campus" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
     
-    <!-- Top Campus Navigation Header -->
-    <div class="bg-cream-50 rounded-3xl border border-walnut-600/20 p-4 sm:p-5 shadow-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <!-- Top Breadcrumb & Campus Info Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cream-50 rounded-3xl p-4 sm:p-6 border border-walnut-900/15 shadow-sm mb-6">
       <div class="flex items-start sm:items-center gap-3.5">
         <button id="btn-back-to-map" type="button"
-          class="btn-cozy px-3.5 py-2.5 rounded-2xl bg-cream-200 hover:bg-cream-300/80 border border-walnut-600/20 text-ink-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
-          <span>←</span>
-          <span>Back to Map</span>
+          class="btn-cozy px-3.5 py-2.5 rounded-2xl bg-cream-200 hover:bg-cream-300 text-walnut-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
+          <span>&larr;</span>
+          <span>Campus Map</span>
         </button>
 
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="campus-screen-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="campus-screen-tag" class="px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white text-xs font-extrabold">
               Pin A
             </span>
-            <span id="campus-screen-address" class="text-xs font-mono text-ink-500">
-              Sec. 3, Zhongyang Rd.
+            <span id="campus-screen-address" class="text-xs font-semibold text-walnut-700">
+              Sec. 3, Zhongyang Rd., Hualien
             </span>
           </div>
-          <h2 id="campus-screen-title" class="font-display font-extrabold text-xl sm:text-2xl text-ink-900 mt-0.5">
+          <h2 id="campus-screen-title" class="font-display font-bold text-xl sm:text-3xl text-walnut-900">
             Zhongyang Campus
           </h2>
         </div>
       </div>
 
-      <!-- Campus Progress & Custom Photo Upload Trigger -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <div id="campus-screen-progress" class="px-3.5 py-2 rounded-2xl bg-sage-100 border border-sage-500/30 text-sage-700 font-mono text-xs font-bold">
-          0 / 6 Spots Completed
-        </div>
-        <button id="btn-campus-custom-photo" type="button"
-          class="btn-cozy px-3.5 py-2 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-xs shadow-xs flex items-center gap-1.5">
-          <span>🖼️</span>
-          <span>Play With Custom Photo</span>
-        </button>
+        <span id="campus-screen-progress" class="px-3.5 py-2 rounded-2xl bg-sage-100 text-sage-700 font-bold text-xs sm:text-sm border border-sage-600/20">
+          0 / 6 Areas Solved
+        </span>
+
+        <!-- Optional Custom Photo Upload Button -->
+        <label class="btn-cozy cursor-pointer px-3.5 py-2 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-xs">
+          <span>📷</span>
+          <span>Try Own Photo</span>
+          <input id="input-custom-photo" type="file" accept="image/*" class="hidden" />
+        </label>
       </div>
     </div>
 
-    <!-- 6 Polaroid Everyday School Area Cards Grid -->
+    <!-- 6 Campus Area Cards Grid -->
     <div id="campus-spots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <!-- Populated dynamically by JS -->
     </div>
   </section>
 
   <!-- ======================================================================= -->
-  <!-- SCREEN 3: SPLIT-SCREEN JIGSAW PUZZLE WORKSPACE                          -->
+  <!-- SCREEN 3: INTERACTIVE JIGSAW PUZZLE WORKSPACE                           -->
   <!-- ======================================================================= -->
-  <section id="screen-puzzle" class="hidden max-w-7xl mx-auto px-2 sm:px-5 py-3 sm:py-4">
+  <section id="screen-puzzle" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
     
-    <!-- Top Puzzle Control Bar -->
-    <div class="bg-cream-50 rounded-2xl border border-walnut-600/20 px-3 sm:px-4 py-2.5 mb-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+    <!-- Top Puzzle Toolbar -->
+    <div class="bg-cream-50 rounded-3xl p-3.5 sm:p-4 border border-walnut-900/15 shadow-sm mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       
-      <!-- Left: Back to Campus Spots & Active Spot Title -->
-      <div class="flex items-center gap-2.5">
+      <!-- Left: Back Button + Spot Title -->
+      <div class="flex items-center gap-3">
         <button id="btn-back-to-campus" type="button"
-          class="btn-cozy px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300/80 border border-walnut-600/20 text-ink-900 font-bold text-xs flex items-center gap-1">
-          <span>←</span>
-          <span>Areas</span>
+          class="btn-cozy px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-walnut-900 font-bold text-xs sm:text-sm shrink-0">
+          &larr; Areas
         </button>
-
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span id="puzzle-campus-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sage-100 text-sage-700">
-              Zhongyang
-            </span>
-            <h2 id="puzzle-spot-title" class="font-display font-bold text-sm sm:text-base text-ink-900 truncate max-w-[180px] sm:max-w-xs">
-              Campus Library
-            </h2>
+        <div class="min-w-0">
+          <div id="puzzle-campus-label" class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 truncate">
+            Zhongyang Campus
           </div>
+          <h2 id="puzzle-spot-title" class="font-display font-bold text-lg sm:text-2xl text-walnut-900 truncate">
+            Main Gate &amp; Entrance
+          </h2>
         </div>
       </div>
 
-      <!-- Center: Difficulty Selector (15-Piece Standard & 24-Piece Challenge) -->
-      <div class="flex items-center gap-1 bg-cream-100 p-1 rounded-xl border border-walnut-600/20">
-        <button type="button" data-diff="classic"
-          class="diff-btn btn-cozy px-2.5 py-1 rounded-lg text-xs font-bold bg-sage-500 text-cream-50">
-          Standard 5&times;3 (15)
-        </button>
-        <button type="button" data-diff="explorer"
-          class="diff-btn btn-cozy px-2.5 py-1 rounded-lg text-xs font-semibold text-ink-700 hover:bg-cream-200">
-          Master 6&times;4 (24)
-        </button>
-      </div>
+      <!-- Right: Piece Count, Guide Toggle, Tidy Tray, Shuffle & Timer -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Difficulty Toggle: 15 Pieces (5x3) vs 24 Pieces (6x4) -->
+        <div class="inline-flex rounded-xl bg-cream-200 p-1 border border-walnut-900/10">
+          <button id="btn-diff-15" type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sage-600 text-white shadow-2xs">
+            15 Pcs (5&times;3)
+          </button>
+          <button id="btn-diff-24" type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold text-walnut-800 hover:text-walnut-900">
+            24 Pcs (6&times;4)
+          </button>
+        </div>
 
-      <!-- Right: Peek Guide, Shuffle Tray, Custom Photo, Moves & Timer -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button id="btn-toggle-ghost" type="button"
-          class="btn-cozy px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-walnut-600/25 text-ink-700 font-bold text-xs flex items-center gap-1">
-          <span>👁️</span>
-          <span id="ghost-label">Peek Guide: OFF</span>
-        </button>
-
-        <button id="btn-tidy-pieces" type="button"
-          class="btn-cozy px-2.5 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200/70 border border-sage-500/35 text-sage-700 font-bold text-xs flex items-center gap-1">
-          <span>🔀</span>
-          <span>Shuffle Tray</span>
+        <button id="btn-toggle-guide" type="button"
+          class="btn-cozy px-3 py-1.5 rounded-xl bg-sage-100 border border-sage-600/30 text-sage-700 font-bold text-xs">
+          👁️ Guide: ON
         </button>
 
-        <button id="btn-puzzle-upload" type="button" title="Upload your own photo"
-          class="btn-cozy px-2.5 py-1.5 rounded-xl bg-terracotta-100 hover:bg-terracotta-400/25 border border-terracotta-500/35 text-walnut-800 font-bold text-xs flex items-center gap-1">
-          <span>📷</span>
-          <span class="hidden md:inline">Custom Photo</span>
+        <button id="btn-tidy-tray" type="button"
+          class="btn-cozy px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 border border-walnut-900/15 text-walnut-900 font-bold text-xs">
+          🧹 Tidy Tray
         </button>
 
-        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-walnut-800 text-cream-50 font-mono text-xs font-bold">
-          <span title="Pieces Placed">🧩 <span id="stat-placed">0/15</span></span>
-          <span class="text-walnut-300">|</span>
-          <span title="Moves">✋ <span id="stat-moves">0</span></span>
-          <span class="text-walnut-300">|</span>
-          <span title="Timer">⏱️ <span id="stat-timer">00:00</span></span>
+        <button id="btn-reshuffle" type="button"
+          class="btn-cozy px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 border border-walnut-900/15 text-walnut-900 font-bold text-xs">
+          🔀 Shuffle
+        </button>
+
+        <div class="px-3 py-1.5 rounded-xl bg-walnut-900 text-cream-50 font-mono text-xs font-bold flex items-center gap-2">
+          <span id="puzzle-piece-progress">0/15</span>
+          <span class="opacity-40">|</span>
+          <span id="puzzle-timer">00:00</span>
         </div>
       </div>
     </div>
 
-    <!-- UNIFIED SPLIT-SCREEN JIGSAW STAGE (LEFT: PUZZLE BOARD | RIGHT: PIECE TRAY) -->
-    <div class="bg-cream-50 rounded-3xl border-2 border-walnut-600/25 p-2 sm:p-3 shadow-md">
-      <div class="flex items-center justify-between px-2 pb-1.5 text-[11px] font-semibold text-ink-500">
-        <span>🖼️ Left: Assemble Photo on Board</span>
-        <span class="hidden sm:inline">Drag jigsaw pieces from the right tray onto the left board &bull; Pieces snap automatically</span>
-        <span>🧩 Right: Disorganized Piece Tray</span>
-      </div>
-
-      <div class="relative w-full h-[64vh] min-h-[430px] max-h-[670px] rounded-2xl overflow-hidden border border-walnut-600/20 bg-[#EFE6D8]">
-        <canvas id="jigsaw-canvas"></canvas>
-      </div>
+    <!-- Responsive Split-Canvas Workspace: Left Puzzle Board | Right Disorganized Piece Tray -->
+    <div id="jigsaw-workspace-wrapper"
+      class="w-full h-[68vh] sm:h-[72vh] min-h-[430px] max-h-[760px] rounded-3xl overflow-hidden border-2 border-walnut-900/20 shadow-lg bg-cream-200 relative">
+      <canvas id="jigsaw-canvas"></canvas>
     </div>
+
+    <p class="text-center text-xs text-walnut-700 mt-2.5">
+      💡 Drag puzzle pieces from the <strong>right felt tray</strong> onto the <strong>left frame</strong>. Pieces straighten when picked up and snap into place automatically!
+    </p>
   </section>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: PUZZLE COMPLETION & CAMPUS POSTCARD NOTE                       -->
+  <!-- VICTORY CELEBRATION MODAL                                               -->
   <!-- ======================================================================= -->
-  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-ink-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cream-50 rounded-3xl border-4 border-sage-500/40 max-w-lg w-full p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <span class="px-3 py-1 rounded-full bg-sage-100 text-sage-700 font-bold text-xs uppercase tracking-wider">
-          ✨ School Area Explored!
-        </span>
-        <span id="victory-stats-pill" class="font-mono text-xs font-bold text-ink-500">
-          15 pcs &bull; 00:45 &bull; 18 moves
-        </span>
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-walnut-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream-50 rounded-3xl max-w-lg w-full p-5 sm:p-7 border-2 border-sage-600/30 shadow-2xl text-center">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-extrabold uppercase tracking-wide mb-2">
+        🎉 Area Completed!
       </div>
-
-      <div class="rounded-2xl overflow-hidden border-2 border-walnut-600/20 aspect-[4/3] mb-4 bg-cream-200 shadow-inner">
-        <img id="victory-preview-img" src="" alt="Completed Campus Spot" class="w-full h-full object-cover" />
-      </div>
-
-      <h3 id="victory-spot-title" class="font-display font-extrabold text-2xl text-ink-900">
-        Campus Library
+      <h3 id="victory-spot-title" class="font-display font-bold text-2xl sm:text-3xl text-walnut-900 mb-1">
+        Main Gate &amp; Entrance
       </h3>
-      <div id="victory-campus-sub" class="text-xs font-bold text-terracotta-600 mb-2">
-        Zhongyang Campus &bull; Sec. 3, Zhongyang Rd.
-      </div>
-      <p id="victory-spot-desc" class="text-xs sm:text-sm text-ink-700 leading-relaxed bg-cream-100 p-3.5 rounded-2xl border border-walnut-600/15 mb-5">
-        Quiet study floors, tall wooden bookshelves, and wide windows overlooking Hualien's green mountains.
+      <p id="victory-stats-line" class="text-xs font-bold text-terracotta-600 mb-4">
+        Solved in 00:42 &bull; 15 Pieces
       </p>
 
-      <div class="grid grid-cols-2 gap-2.5">
+      <!-- Completed Photo Preview -->
+      <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden border border-walnut-900/15 shadow-md mb-4 bg-cream-200">
+        <img id="victory-preview-img" src="" alt="Completed campus area" class="w-full h-full object-cover" />
+      </div>
+
+      <p id="victory-note-text" class="text-xs sm:text-sm text-walnut-800 bg-cream-100 rounded-2xl p-3.5 border border-walnut-900/10 mb-5 leading-relaxed">
+        Welcome to Tzu Chi University! Great job assembling this campus landmark.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3">
         <button id="btn-victory-areas" type="button"
-          class="btn-cozy py-3 px-4 rounded-2xl bg-cream-200 hover:bg-cream-300/80 text-ink-900 font-bold text-xs sm:text-sm">
-          ← More Campus Areas
+          class="btn-cozy py-3 px-4 rounded-2xl bg-cream-200 hover:bg-cream-300 text-walnut-900 font-bold text-xs sm:text-sm">
+          All Campus Areas
         </button>
         <button id="btn-victory-next" type="button"
-          class="btn-cozy py-3 px-4 rounded-2xl bg-sage-500 hover:bg-sage-600 text-cream-50 font-bold text-xs sm:text-sm shadow-sm">
-          Next Area →
+          class="btn-cozy py-3 px-4 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+          Next Area &rarr;
         </button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 2: CAMPUS PHOTOGRAPH SHOOTING CHECKLIST (6 PER CAMPUS = 18 TOTAL) -->
-  <!-- ======================================================================= -->
-  <div id="modal-photo-guide" class="hidden fixed inset-0 z-50 bg-ink-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-cream-50 rounded-3xl border-2 border-walnut-600/30 max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-cream-100 border-b border-walnut-600/15 flex items-center justify-between">
-        <div>
-          <h3 class="font-display font-extrabold text-xl text-ink-900">
-            Campus Photo Guide &amp; File Setup
-          </h3>
-          <p class="text-xs text-ink-500 mt-0.5">
-            How to replace the built-in illustrations with your real Tzu Chi University photos
-          </p>
-        </div>
-        <button type="button" data-close-modal="modal-photo-guide"
-          class="btn-cozy w-9 h-9 rounded-xl bg-cream-200 hover:bg-cream-300 text-ink-700 font-bold flex items-center justify-center">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-ink-700">
-        <div class="rounded-2xl bg-sage-100/80 border border-sage-500/30 p-3.5">
-          <div class="font-bold text-sage-700 mb-1">📁 Easy Everyday School Photos (18 Photos Total &bull; 6 Per Campus)</div>
-          <p class="text-xs leading-relaxed">
-            Create a folder named <code class="px-1.5 py-0.5 rounded bg-cream-50 font-mono text-walnut-800 border border-walnut-300">images/</code> next to this HTML file and save simple everyday photos of each school area in <strong>4:3 landscape orientation</strong> (e.g. <code class="font-mono">1600&times;1200px</code>). The app loads them automatically, or you can test any photo right now using <strong>Custom Photo</strong>!
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
-          <div class="bg-cream-100 rounded-2xl p-3 border border-walnut-600/20">
-            <div class="font-sans font-bold text-terracotta-600 mb-1.5">Pin A: Zhongyang Campus</div>
-            <ul class="space-y-1 text-[11px] text-ink-700">
-              <li>&bull; images/zhongyang-1.jpg (Main Gate)</li>
-              <li>&bull; images/zhongyang-2.jpg (Library)</li>
-              <li>&bull; images/zhongyang-3.jpg (Classroom)</li>
-              <li>&bull; images/zhongyang-4.jpg (Campus Park)</li>
-              <li>&bull; images/zhongyang-5.jpg (Walkway)</li>
-              <li>&bull; images/zhongyang-6.jpg (Sports Field)</li>
-            </ul>
-          </div>
-          <div class="bg-cream-100 rounded-2xl p-3 border border-walnut-600/20">
-            <div class="font-sans font-bold text-sage-600 mb-1.5">Pin B: Jianguo Campus</div>
-            <ul class="space-y-1 text-[11px] text-ink-700">
-              <li>&bull; images/jianguo-1.jpg (Main Gate)</li>
-              <li>&bull; images/jianguo-2.jpg (Library)</li>
-              <li>&bull; images/jianguo-3.jpg (Classroom)</li>
-              <li>&bull; images/jianguo-4.jpg (Campus Park)</li>
-              <li>&bull; images/jianguo-5.jpg (Cafeteria)</li>
-              <li>&bull; images/jianguo-6.jpg (Track &amp; Field)</li>
-            </ul>
-          </div>
-          <div class="bg-cream-100 rounded-2xl p-3 border border-walnut-600/20">
-            <div class="font-sans font-bold text-walnut-700 mb-1.5">Pin C: Jieren Campus</div>
-            <ul class="space-y-1 text-[11px] text-ink-700">
-              <li>&bull; images/jieren-1.jpg (Tree Entrance)</li>
-              <li>&bull; images/jieren-2.jpg (Library)</li>
-              <li>&bull; images/jieren-3.jpg (Classroom)</li>
-              <li>&bull; images/jieren-4.jpg (Park &amp; Pond)</li>
-              <li>&bull; images/jieren-5.jpg (Courtyard)</li>
-              <li>&bull; images/jieren-6.jpg (Activity Center)</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="bg-terracotta-100/60 rounded-2xl p-3.5 border border-terracotta-500/25">
-          <div class="font-bold text-walnut-800 mb-1">📸 Quick Photography Tips for Great Puzzles</div>
-          <ul class="list-disc list-inside text-xs space-y-1 text-ink-700">
-            <li><strong>Landscape Orientation (4:3):</strong> Hold your phone horizontally so the photo matches the puzzle board cleanly.</li>
-            <li><strong>Rich Visual Details:</strong> Include trees, brick walkways, bookshelves, desks, or mountain ridges across the frame so every jigsaw piece is easy to recognize.</li>
-            <li><strong>Format &amp; Size:</strong> Save as <code class="font-mono">.jpg</code> around <code class="font-mono">1200px–1600px</code> wide for crisp pieces and fast loading.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- COMPLETE JAVASCRIPT APPLICATION                                         -->
+  <!-- JAVASCRIPT: CAMPUS DATA, COZY AUDIO, ART GENERATOR & JIGSAW ENGINE      -->
   <!-- ======================================================================= -->
   <script>
     /**
      * ==========================================================================
-     * 1. CAMPUS & EVERYDAY SCHOOL AREA CONFIGURATION (6 SPOTS PER CAMPUS)
+     * 1. CAMPUS DATA: 3 CAMPUSES x 6 EVERYDAY SCHOOL AREAS = 18 PUZZLES
      * ==========================================================================
      */
     const CAMPUS_DATA = [
@@ -662,52 +529,57 @@
         id: 'zhongyang',
         pinLetter: 'A',
         name: 'Zhongyang Campus',
-        subtitle: 'Central Campus • 慈濟大學中央校區',
-        address: 'Sec. 3, Zhongyang Rd., Hualien City',
-        pinColor: '#C87D55',
-        summary: 'Located along Section 3 Zhongyang Road west of Hualien Train Station, featuring grand academic halls, tree-lined walkways, and mountain views.',
+        subtitle: 'Central Campus',
+        address: 'Sec. 3, Zhongyang Rd., Hualien',
+        description: 'Our main campus near Hualien Station featuring wide plazas, the central library, lecture halls, and mountain views.',
         spots: [
           {
-            id: 'zhongyang-1',
+            id: 'zy-1',
             title: 'Main Gate & Entrance',
+            fileHint: 'images/zhongyang-1.jpg',
             imagePath: 'images/zhongyang-1.jpg',
-            artStyle: 'main_gate',
-            description: 'The welcoming front entrance gate of Zhongyang Campus with stone signposts, palm trees, and the Central Mountain Range behind.'
+            artStyle: 'gate_zhongyang',
+            note: 'The welcoming main entrance along Section 3, Zhongyang Road, framed by lush Hualien trees and stepped campus roofs.'
           },
           {
-            id: 'zhongyang-2',
+            id: 'zy-2',
             title: 'Campus Library',
+            fileHint: 'images/zhongyang-2.jpg',
             imagePath: 'images/zhongyang-2.jpg',
-            artStyle: 'campus_library',
-            description: 'Bright, peaceful reading floors lined with tall wooden bookshelves, study lamps, and wide windows looking out at Hualien’s green peaks.'
+            artStyle: 'library_warm',
+            note: 'A quiet, sunlit study sanctuary filled with reading tables, bookshelves, and peaceful mountain-facing windows.'
           },
           {
-            id: 'zhongyang-3',
+            id: 'zy-3',
             title: 'Lecture Classroom',
+            fileHint: 'images/zhongyang-3.jpg',
             imagePath: 'images/zhongyang-3.jpg',
-            artStyle: 'classroom',
-            description: 'A sunlit university classroom with rows of warm wooden desks, whiteboard, and afternoon light streaming across the floor.'
+            artStyle: 'classroom_bright',
+            note: 'Bright tiered lecture rooms where students gather for interactive classes, presentations, and group discussions.'
           },
           {
-            id: 'zhongyang-4',
+            id: 'zy-4',
             title: 'Campus Park & Garden',
+            fileHint: 'images/zhongyang-4.jpg',
             imagePath: 'images/zhongyang-4.jpg',
-            artStyle: 'campus_park',
-            description: 'Lush green campus park lawn with shade trees, stone stepping paths, and quiet outdoor benches for relaxing between classes.'
+            artStyle: 'park_garden',
+            note: 'Shaded footpaths, manicured lawns, and stone benches perfect for a relaxing stroll between afternoon classes.'
           },
           {
-            id: 'zhongyang-5',
-            title: 'Covered Walkway',
+            id: 'zy-5',
+            title: 'Student Cafeteria',
+            fileHint: 'images/zhongyang-5.jpg',
             imagePath: 'images/zhongyang-5.jpg',
-            artStyle: 'covered_walkway',
-            description: 'Red-brick paths and arched colonnades connecting the academic buildings, offering cool shade on sunny Hualien mornings.'
+            artStyle: 'cafeteria_cozy',
+            note: 'Warm timber tables and wholesome vegetarian meals make the campus dining hall a favorite daily meetup spot.'
           },
           {
-            id: 'zhongyang-6',
+            id: 'zy-6',
             title: 'Sports Field & Courts',
+            fileHint: 'images/zhongyang-6.jpg',
             imagePath: 'images/zhongyang-6.jpg',
             artStyle: 'sports_field',
-            description: 'Outdoor athletic courts and green sports field framed by dramatic clouds and emerald mountains.'
+            note: 'Outdoor courts and green athletic fields backed by Hualien’s dramatic Central Mountain Range.'
           }
         ]
       },
@@ -715,52 +587,57 @@
         id: 'jianguo',
         pinLetter: 'B',
         name: 'Jianguo Campus',
-        subtitle: 'Jianguo Campus • 慈濟大學建國校區',
-        address: 'Sec. 2, Jianguo Rd., Hualien City',
-        pinColor: '#4F7363',
-        summary: 'Situated along Section 2 Jianguo Road near Jici Road, known for its wide front plaza, bright study halls, cafeteria terrace, and 400m athletic track.',
+        subtitle: 'Jianguo Rd. Campus',
+        address: 'Sec. 2, Jianguo Rd., Hualien',
+        description: 'Located along Jianguo Road with royal palm avenues, bright library study spaces, covered walkways, and athletic tracks.',
         spots: [
           {
-            id: 'jianguo-1',
-            title: 'Main Gate & Plaza',
+            id: 'jg-1',
+            title: 'Main Gate & Courtyard',
+            fileHint: 'images/jianguo-1.jpg',
             imagePath: 'images/jianguo-1.jpg',
-            artStyle: 'jianguo_gate',
-            description: 'The open front plaza and main entrance building of Jianguo Campus flanked by royal palms and brick walkways.'
+            artStyle: 'gate_jianguo',
+            note: 'The wide palm-lined front courtyard of Jianguo Campus welcoming students each morning.'
           },
           {
-            id: 'jianguo-2',
+            id: 'jg-2',
             title: 'Campus Library',
+            fileHint: 'images/jianguo-2.jpg',
             imagePath: 'images/jianguo-2.jpg',
-            artStyle: 'campus_library',
-            description: 'Quiet study tables, stacked reference shelves, and cozy reading corners inside the Jianguo Campus Library.'
+            artStyle: 'library_modern',
+            note: 'Multi-level reading corners and cozy study desks overlooking the green courtyard below.'
           },
           {
-            id: 'jianguo-3',
-            title: 'Classroom & Study Hall',
+            id: 'jg-3',
+            title: 'Lecture Classroom',
+            fileHint: 'images/jianguo-3.jpg',
             imagePath: 'images/jianguo-3.jpg',
-            artStyle: 'classroom',
-            description: 'Clean, airy classroom and student study hall arranged for group discussions and daily lectures.'
+            artStyle: 'classroom_lab',
+            note: 'Well-lit classrooms and hands-on workspaces equipped for collaborative student projects.'
           },
           {
-            id: 'jianguo-4',
-            title: 'Campus Park & Courtyard',
+            id: 'jg-4',
+            title: 'Campus Park & Lawn',
+            fileHint: 'images/jianguo-4.jpg',
             imagePath: 'images/jianguo-4.jpg',
-            artStyle: 'campus_park',
-            description: 'Open green park courtyard with manicured hedges, flowering trees, and shady footpaths.'
+            artStyle: 'park_lawn',
+            note: 'Open grassy lawns and blooming garden beds ideal for resting under the clear Hualien sky.'
           },
           {
-            id: 'jianguo-5',
-            title: 'Student Cafeteria',
+            id: 'jg-5',
+            title: 'Covered Walkway',
+            fileHint: 'images/jianguo-5.jpg',
             imagePath: 'images/jianguo-5.jpg',
-            artStyle: 'cafeteria',
-            description: 'Warm, inviting campus canteen dining hall with wooden tables and sunny garden-view windows.'
+            artStyle: 'walkway_arch',
+            note: 'Iconic sheltered brick colonnades that keep students dry during Hualien’s refreshing afternoon showers.'
           },
           {
-            id: 'jianguo-6',
+            id: 'jg-6',
             title: 'Athletic Track & Field',
+            fileHint: 'images/jianguo-6.jpg',
             imagePath: 'images/jianguo-6.jpg',
-            artStyle: 'sports_field',
-            description: 'The vibrant terracotta running track and emerald sports pitch with an unobstructed panorama of Hualien’s foothills.'
+            artStyle: 'sports_track',
+            note: 'The 400-meter terracotta running track surrounded by lush greenery and mountain mist.'
           }
         ]
       },
@@ -768,65 +645,65 @@
         id: 'jieren',
         pinLetter: 'C',
         name: 'Jieren Campus',
-        subtitle: 'Jieren Campus • 慈濟大學介仁校區',
-        address: 'Jieren St., Hualien City',
-        pinColor: '#6E4E37',
-        summary: 'Tucked along Jieren Street near the river bend north of Jianguo Road, loved for its tree-shaded boulevard, koi pond park, and cozy humanities classrooms.',
+        subtitle: 'Jieren St. Campus',
+        address: 'Jieren St., Hualien',
+        description: 'Nestled near the river bend with tree-canopy avenues, serene reflection ponds, humanities classrooms, and open lawns.',
         spots: [
           {
-            id: 'jieren-1',
+            id: 'jr-1',
             title: 'Tree-Lined Entrance',
+            fileHint: 'images/jieren-1.jpg',
             imagePath: 'images/jieren-1.jpg',
-            artStyle: 'tree_avenue',
-            description: 'Dappled sunlight filtering through tall camphor and banyan trees along Jieren Campus’s peaceful entrance avenue.'
+            artStyle: 'gate_jieren',
+            note: 'Tall camphor and banyan trees form a peaceful green tunnel along the Jieren Campus entrance avenue.'
           },
           {
-            id: 'jieren-2',
+            id: 'jr-2',
             title: 'Campus Library',
+            fileHint: 'images/jieren-2.jpg',
             imagePath: 'images/jieren-2.jpg',
-            artStyle: 'campus_library',
-            description: 'A cozy, sunlit library reading room surrounded by bookshelves and greenery outside the windows.'
+            artStyle: 'library_warm',
+            note: 'A tranquil library wing filled with natural daylight, wooden shelves, and quiet study alcoves.'
           },
           {
-            id: 'jieren-3',
-            title: 'Humanities Classroom',
+            id: 'jr-3',
+            title: 'Seminar Classroom',
+            fileHint: 'images/jieren-3.jpg',
             imagePath: 'images/jieren-3.jpg',
-            artStyle: 'classroom',
-            description: 'Intimate humanities seminar classroom with wooden desks, chalkboard, and garden views.'
+            artStyle: 'classroom_bright',
+            note: 'Intimate seminar rooms designed for language practice, humanities workshops, and creative brainstorming.'
           },
           {
-            id: 'jieren-4',
+            id: 'jr-4',
             title: 'Campus Park & Pond',
+            fileHint: 'images/jieren-4.jpg',
             imagePath: 'images/jieren-4.jpg',
-            artStyle: 'pond_park',
-            description: 'Tranquil campus park featuring a lotus and koi reflection pond, wooden pavilion, and shaded park benches.'
+            artStyle: 'park_pond',
+            note: 'A serene wooden pavilion beside a lotus reflection pond where birds and koi swim peacefully.'
           },
           {
-            id: 'jieren-5',
-            title: 'Campus Courtyard',
+            id: 'jr-5',
+            title: 'Student Lounge & Cafe',
+            fileHint: 'images/jieren-5.jpg',
             imagePath: 'images/jieren-5.jpg',
-            artStyle: 'covered_walkway',
-            description: 'Brick quadrangle courtyard and covered wooden veranda connecting Jieren’s humanities halls.'
+            artStyle: 'cafeteria_cozy',
+            note: 'A cozy hangout corner with warm tea, snacks, and big windows looking out onto the trees.'
           },
           {
-            id: 'jieren-6',
-            title: 'Sports & Activity Center',
+            id: 'jr-6',
+            title: 'Sports & Activity Lawn',
+            fileHint: 'images/jieren-6.jpg',
             imagePath: 'images/jieren-6.jpg',
             artStyle: 'sports_field',
-            description: 'Open green lawn and outdoor courts next to the Jieren student activity and sports center.'
+            note: 'Wide open green lawns for outdoor student clubs, frisbee games, and sunset stretching.'
           }
         ]
       }
     ];
 
-    const DIFFICULTIES = {
-      classic: { id: 'classic', label: '5×3 (15 pcs)', cols: 5, rows: 3 },
-      explorer: { id: 'explorer', label: '6×4 (24 pcs)', cols: 6, rows: 4 }
-    };
-
     /**
      * ==========================================================================
-     * 2. COZY PROCEDURAL WEB AUDIO ENGINE (RHODES BGM + RAIN + WOODEN SFX)
+     * 2. COZY WEB AUDIO ENGINE (WARM RHODES CHORDS + KALIMBA + SOFT RAIN BGM)
      * ==========================================================================
      */
     class CozyAudioEngine {
@@ -835,21 +712,18 @@
         this.masterGain = null;
         this.bgmGain = null;
         this.sfxGain = null;
-        this.rainGain = null;
+        this.bgmPlaying = false;
+        this.loopTimer = null;
+        this.chordStep = 0;
 
-        this.musicOn = true;
-        this.sfxOn = true;
-        this.loopRunning = false;
-        this.step = 0;
-
-        // Warm Fmaj9 -> Em7 -> Dm9 -> Bbmaj9 -> C9sus4 progression (~72 BPM)
+        // Warm Lo-Fi Major 7th / 9th Chord Progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj9)
         this.chords = [
-          [53, 57, 60, 64, 67], // Fmaj9
-          [52, 55, 59, 62, 67], // Em7
-          [50, 53, 57, 60, 64], // Dm9
-          [46, 53, 57, 60, 62], // Bbmaj9
-          [48, 52, 55, 58, 62]  // C9sus4
+          [53, 57, 60, 64], // Fmaj7
+          [52, 55, 59, 62], // Em7
+          [50, 53, 57, 60], // Dm7
+          [48, 52, 55, 59]  // Cmaj7
         ];
+        this.melodyNotes = [64, 67, 69, 71, 72, 74, 76];
       }
 
       init() {
@@ -859,998 +733,887 @@
           this.ctx = new AudioCtx();
 
           this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = 0.55;
+          this.masterGain.gain.value = 0.65;
           this.masterGain.connect(this.ctx.destination);
 
           this.bgmGain = this.ctx.createGain();
-          this.bgmGain.gain.value = this.musicOn ? 0.42 : 0;
+          this.bgmGain.gain.value = 0.42;
           this.bgmGain.connect(this.masterGain);
 
           this.sfxGain = this.ctx.createGain();
-          this.sfxGain.gain.value = this.sfxOn ? 0.85 : 0;
+          this.sfxGain.gain.value = 0.75;
           this.sfxGain.connect(this.masterGain);
 
-          this.startSoftRainAndVinyl();
+          this.startGentleRain();
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume();
         }
-        if (this.musicOn && !this.loopRunning) {
-          this.startCozyLoop();
-        }
-      }
-
-      startSoftRainAndVinyl() {
-        if (!this.ctx) return;
-        const bufferSize = this.ctx.sampleRate * 3;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.99765 * b0 + white * 0.099046;
-          b1 = 0.96300 * b1 + white * 0.2965164;
-          b2 = 0.57000 * b2 + white * 1.0526913;
-          const crackle = Math.random() < 0.0008 ? (Math.random() * 0.35 - 0.175) : 0;
-          data[i] = (b0 + b1 + b2 + white * 0.18) * 0.04 + crackle;
-        }
-
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 1150;
-
-        this.rainGain = this.ctx.createGain();
-        this.rainGain.gain.value = 0.22;
-
-        noise.connect(filter);
-        filter.connect(this.rainGain);
-        this.rainGain.connect(this.bgmGain);
-        noise.start();
       }
 
       midiToFreq(m) {
         return 440 * Math.pow(2, (m - 69) / 12);
       }
 
-      toggleMusic() {
-        this.init();
-        this.musicOn = !this.musicOn;
-        if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(this.musicOn ? 0.42 : 0, this.ctx.currentTime, 0.08);
+      startGentleRain() {
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = data[i];
+          data[i] *= 0.14;
         }
-        return this.musicOn;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+
+        noise.connect(filter);
+        filter.connect(this.bgmGain);
+        noise.start();
       }
 
-      toggleSfx() {
+      toggleBgm() {
         this.init();
-        this.sfxOn = !this.sfxOn;
-        if (this.sfxGain && this.ctx) {
-          this.sfxGain.gain.setTargetAtTime(this.sfxOn ? 0.85 : 0, this.ctx.currentTime, 0.05);
+        if (!this.ctx) return false;
+        this.bgmPlaying = !this.bgmPlaying;
+
+        if (this.bgmPlaying) {
+          this.bgmGain.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.1);
+          this.scheduleBgmTick();
+        } else {
+          this.bgmGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.1);
+          clearTimeout(this.loopTimer);
         }
-        return this.sfxOn;
+        return this.bgmPlaying;
       }
 
-      startCozyLoop() {
-        if (!this.ctx || this.loopRunning) return;
-        this.loopRunning = true;
+      scheduleBgmTick() {
+        if (!this.bgmPlaying || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chord = this.chords[this.chordStep % this.chords.length];
+        this.playWarmChord(chord, now, 2.3);
 
-        const beatMs = (60 / 72) * 1000;
-        const tick = () => {
-          if (!this.loopRunning) return;
-          if (this.musicOn && this.ctx && this.ctx.state === 'running') {
-            const now = this.ctx.currentTime;
-            const chordIdx = Math.floor(this.step / 4) % this.chords.length;
-            const beatInBar = this.step % 4;
-            const chord = this.chords[chordIdx];
+        // Soft kalimba pluck notes during the bar
+        const pluck1 = this.melodyNotes[Math.floor(Math.random() * this.melodyNotes.length)];
+        const pluck2 = this.melodyNotes[Math.floor(Math.random() * this.melodyNotes.length)];
+        this.playKalimbaPluck(pluck1, now + 0.6);
+        if (Math.random() > 0.35) {
+          this.playKalimbaPluck(pluck2, now + 1.45);
+        }
 
-            if (beatInBar === 0) {
-              this.playWarmChord(chord, now, (beatMs / 1000) * 3.8);
-            }
-
-            const noteIdx = [0, 2, 4, 3][beatInBar];
-            const pluckMidi = chord[noteIdx] + (beatInBar === 2 ? 12 : 0);
-            this.playKalimbaPluck(pluckMidi, now, 1.35);
-          }
-          this.step++;
-          setTimeout(tick, beatMs);
-        };
-        tick();
+        this.chordStep++;
+        this.loopTimer = setTimeout(() => this.scheduleBgmTick(), 2400);
       }
 
       playWarmChord(notes, time, duration) {
-        if (!this.ctx || !this.musicOn) return;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(920, time);
-        filter.frequency.exponentialRampToValueAtTime(420, time + duration);
-        filter.connect(this.bgmGain);
-
+        if (!this.ctx) return;
         notes.forEach((midi, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.type = idx === 0 ? 'triangle' : 'sine';
           osc.frequency.setValueAtTime(this.midiToFreq(midi), time);
-          osc.detune.setValueAtTime((idx - 2) * 3.5, time);
 
           gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(0.048, time + 0.08);
+          gain.gain.linearRampToValueAtTime(0.075, time + 0.12);
           gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
 
           osc.connect(gain);
-          gain.connect(filter);
+          gain.connect(this.bgmGain);
           osc.start(time);
-          osc.stop(time + duration + 0.04);
+          osc.stop(time + duration + 0.05);
         });
       }
 
-      playKalimbaPluck(midi, time, duration) {
-        if (!this.ctx || !this.musicOn) return;
+      playKalimbaPluck(midi, time) {
+        if (!this.ctx) return;
         const osc = this.ctx.createOscillator();
-        const overtone = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        const overGain = this.ctx.createGain();
-
-        const freq = this.midiToFreq(midi);
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, time);
-
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, time);
+        osc.frequency.setValueAtTime(this.midiToFreq(midi), time);
 
         gain.gain.setValueAtTime(0.001, time);
-        gain.gain.linearRampToValueAtTime(0.075, time + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-
-        overGain.gain.setValueAtTime(0.022, time);
-        overGain.gain.exponentialRampToValueAtTime(0.0005, time + 0.14);
+        gain.gain.linearRampToValueAtTime(0.06, time + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.75);
 
         osc.connect(gain);
-        overtone.connect(overGain);
-        overGain.connect(gain);
         gain.connect(this.bgmGain);
-
         osc.start(time);
-        overtone.start(time);
-        osc.stop(time + duration + 0.03);
-        overtone.stop(time + 0.16);
+        osc.stop(time + 0.8);
       }
 
       playPickup() {
         this.init();
-        if (!this.ctx || !this.sfxOn) return;
-        const now = this.ctx.currentTime;
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.065);
-
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, t);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.06);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
         osc.connect(gain);
         gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.08);
+        osc.start(t);
+        osc.stop(t + 0.08);
       }
 
       playSnap() {
         this.init();
-        if (!this.ctx || !this.sfxOn) return;
-        const now = this.ctx.currentTime;
-
-        const wood = this.ctx.createOscillator();
-        const woodGain = this.ctx.createGain();
-        wood.type = 'sine';
-        wood.frequency.setValueAtTime(210, now);
-        wood.frequency.exponentialRampToValueAtTime(95, now + 0.08);
-        woodGain.gain.setValueAtTime(0.24, now);
-        woodGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        wood.connect(woodGain);
-        woodGain.connect(this.sfxGain);
-        wood.start(now);
-        wood.stop(now + 0.095);
-
-        const chime = this.ctx.createOscillator();
-        const chimeGain = this.ctx.createGain();
-        chime.type = 'sine';
-        chime.frequency.setValueAtTime(880, now + 0.02);
-        chime.frequency.exponentialRampToValueAtTime(1174.66, now + 0.16);
-        chimeGain.gain.setValueAtTime(0.12, now + 0.02);
-        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        chime.connect(chimeGain);
-        chimeGain.connect(this.sfxGain);
-        chime.start(now + 0.02);
-        chime.stop(now + 0.24);
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(780, t + 0.09);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.12);
       }
 
       playTidy() {
         this.init();
-        if (!this.ctx || !this.sfxOn) return;
-        [0, 0.045, 0.09, 0.135].forEach((offset, idx) => {
-          const t = this.ctx.currentTime + offset;
+        if (!this.ctx) return;
+        [440, 554.37, 659.25].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.045;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(360 + idx * 95, t);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.11, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
           osc.connect(gain);
           gain.connect(this.sfxGain);
           osc.start(t);
-          osc.stop(t + 0.075);
+          osc.stop(t + 0.13);
         });
       }
 
       playVictory() {
         this.init();
-        if (!this.ctx || !this.sfxOn) return;
-        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
-        notes.forEach((freq, idx) => {
-          const t = this.ctx.currentTime + idx * 0.085;
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.1;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
           osc.connect(gain);
           gain.connect(this.sfxGain);
           osc.start(t);
-          osc.stop(t + 0.48);
+          osc.stop(t + 0.45);
         });
       }
     }
 
     /**
      * ==========================================================================
-     * 3. PROCEDURAL EVERYDAY SCHOOL AREA ARTWORK GENERATOR (800x600 4:3)
+     * 3. BUILT-IN ILLUSTRATED CAMPUS ARTWORK GENERATOR (4:3 LANDSCAPE)
      * ==========================================================================
      */
     function generateCampusArtwork(artStyle) {
-      const c = document.createElement('canvas');
-      c.width = 800;
-      c.height = 600;
-      const ctx = c.getContext('2d');
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
 
-      function drawHualienSkyAndMountains({
-        skyTop = '#DCEBF2',
-        skyBottom = '#FAF2E4',
-        sunX = 630,
-        sunY = 115,
-        sunColor = 'rgba(255, 244, 214, 0.85)',
-        mtnBack = '#7A9E92',
-        mtnFront = '#4F7363'
-      } = {}) {
-        const sky = ctx.createLinearGradient(0, 0, 0, 380);
-        sky.addColorStop(0, skyTop);
-        sky.addColorStop(1, skyBottom);
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, 800, 600);
-
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
-        ctx.fillStyle = sunColor;
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(255, 253, 249, 0.72)';
-        [
-          [160, 95, 58, 16],
-          [205, 88, 44, 14],
-          [440, 75, 64, 15],
-          [490, 82, 42, 12]
-        ].forEach(([cx, cy, rx, ry]) => {
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        ctx.fillStyle = mtnBack;
-        ctx.beginPath();
-        ctx.moveTo(0, 340);
-        ctx.lineTo(110, 195);
-        ctx.lineTo(240, 275);
-        ctx.lineTo(395, 165);
-        ctx.lineTo(545, 260);
-        ctx.lineTo(685, 185);
-        ctx.lineTo(800, 255);
-        ctx.lineTo(800, 380);
-        ctx.lineTo(0, 380);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = mtnFront;
-        ctx.beginPath();
-        ctx.moveTo(0, 360);
-        ctx.lineTo(175, 245);
-        ctx.lineTo(325, 315);
-        ctx.lineTo(495, 225);
-        ctx.lineTo(650, 305);
-        ctx.lineTo(800, 240);
-        ctx.lineTo(800, 400);
-        ctx.lineTo(0, 400);
-        ctx.closePath();
-        ctx.fill();
+      // Sky & Hualien Central Mountain Range Backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
+      if (artStyle.includes('library') || artStyle.includes('classroom') || artStyle.includes('cafeteria')) {
+        skyGrad.addColorStop(0, '#f5ebe0');
+        skyGrad.addColorStop(1, '#e3d5ca');
+      } else {
+        skyGrad.addColorStop(0, '#93c5fd');
+        skyGrad.addColorStop(0.65, '#dbeafe');
+        skyGrad.addColorStop(1, '#fef3c7');
       }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, 800, 600);
 
-      function drawCampusTrees(positions) {
-        positions.forEach(([x, y, scale]) => {
-          ctx.fillStyle = '#543A28';
-          ctx.fillRect(x - 4 * scale, y - 48 * scale, 8 * scale, 48 * scale);
-          ctx.fillStyle = '#3E5C4E';
-          ctx.beginPath();
-          ctx.arc(x, y - 56 * scale, 26 * scale, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#658C7A';
-          ctx.beginPath();
-          ctx.arc(x - 10 * scale, y - 62 * scale, 18 * scale, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      if (artStyle === 'main_gate' || artStyle === 'jianguo_gate') {
-        drawHualienSkyAndMountains();
-        ctx.fillStyle = '#E6DDD0';
-        ctx.fillRect(0, 375, 800, 225);
-        ctx.fillStyle = '#D6C4B0';
+      // Exterior Scenes vs Interior Scenes
+      if (artStyle.startsWith('library')) {
+        // Cozy Sunlit Library Interior
+        ctx.fillStyle = '#d6ccc2';
+        ctx.fillRect(0, 0, 800, 420);
+        // Large Window with Mountain View
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(260, 45, 280, 220);
+        ctx.fillStyle = '#5c8067';
         ctx.beginPath();
-        ctx.moveTo(290, 375); ctx.lineTo(510, 375); ctx.lineTo(650, 600); ctx.lineTo(150, 600); ctx.closePath();
+        ctx.moveTo(260, 265);
+        ctx.lineTo(350, 150);
+        ctx.lineTo(440, 210);
+        ctx.lineTo(540, 135);
+        ctx.lineTo(540, 265);
         ctx.fill();
-
-        ctx.fillStyle = '#F5EFE6';
-        ctx.fillRect(190, 250, 56, 130);
-        ctx.fillRect(554, 250, 56, 130);
-        ctx.fillStyle = artStyle === 'main_gate' ? '#3E5C4E' : '#C87D55';
+        ctx.strokeStyle = '#5c4b41';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(260, 45, 280, 220);
         ctx.beginPath();
-        ctx.moveTo(165, 252); ctx.lineTo(220, 212); ctx.lineTo(580, 212); ctx.lineTo(635, 252); ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(400, 45);
+        ctx.lineTo(400, 265);
+        ctx.stroke();
 
-        ctx.fillStyle = '#6E4E37';
-        ctx.fillRect(280, 222, 240, 24);
-        ctx.fillStyle = '#FFFDF9';
-        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('TZU CHI UNIVERSITY', 400, 238);
-        drawCampusTrees([[115, 385, 1.2], [685, 385, 1.2]]);
-
-      } else if (artStyle === 'campus_library') {
-        ctx.fillStyle = '#F7EFE4';
-        ctx.fillRect(0, 0, 800, 600);
-        ctx.fillStyle = '#C9A47E';
-        ctx.fillRect(0, 420, 800, 180);
-
-        ctx.fillStyle = '#DCEBF2';
-        ctx.fillRect(255, 70, 290, 260);
-        ctx.fillStyle = '#5E8372';
-        ctx.beginPath();
-        ctx.moveTo(255, 330); ctx.lineTo(340, 215); ctx.lineTo(430, 265); ctx.lineTo(545, 195); ctx.lineTo(545, 330); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#6E4E37';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(255, 70, 290, 260);
-        ctx.beginPath(); ctx.moveTo(400, 70); ctx.lineTo(400, 330); ctx.stroke();
-
-        [45, 585].forEach((bx) => {
-          ctx.fillStyle = '#7C5A3C';
-          ctx.fillRect(bx, 60, 170, 365);
-          const bookColors = ['#C87D55', '#4F7363', '#8C674B', '#D9A76A', '#5C7A89'];
-          for (let shelf = 0; shelf < 4; shelf++) {
-            const sy = 125 + shelf * 75;
-            ctx.fillStyle = '#543A28';
-            ctx.fillRect(bx + 8, sy, 154, 8);
+        // Tall Wooden Bookshelves Left & Right
+        const bookColors = ['#c86d51', '#4e6e58', '#d97706', '#3b82f6', '#8b5cf6', '#9a3412'];
+        [35, 575].forEach((sx) => {
+          ctx.fillStyle = '#6f4e37';
+          ctx.fillRect(sx, 40, 190, 380);
+          for (let row = 0; row < 4; row++) {
+            const ry = 60 + row * 85;
+            ctx.fillStyle = '#4a3324';
+            ctx.fillRect(sx + 10, ry + 62, 170, 10);
             for (let b = 0; b < 9; b++) {
-              ctx.fillStyle = bookColors[(b + shelf) % bookColors.length];
-              ctx.fillRect(bx + 14 + b * 16, sy - 46, 13, 46);
+              ctx.fillStyle = bookColors[(b + row) % bookColors.length];
+              ctx.fillRect(sx + 14 + b * 18, ry + 12 + (b % 3) * 4, 14, 50 - (b % 3) * 4);
             }
           }
         });
 
-        ctx.fillStyle = '#8C674B';
-        ctx.fillRect(230, 445, 340, 22);
-        ctx.fillRect(260, 467, 18, 110);
-        ctx.fillRect(522, 467, 18, 110);
-        ctx.fillStyle = '#4F7363';
-        ctx.beginPath(); ctx.ellipse(315, 405, 24, 12, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#D9A76A';
-        ctx.fillRect(312, 405, 6, 40);
+        // Warm Oak Floor & Reading Table
+        ctx.fillStyle = '#b08968';
+        ctx.fillRect(0, 420, 800, 180);
+        ctx.fillStyle = '#7f5539';
+        ctx.fillRect(190, 390, 420, 24);
+        ctx.fillRect(230, 414, 24, 130);
+        ctx.fillRect(546, 414, 24, 130);
 
-      } else if (artStyle === 'classroom') {
-        ctx.fillStyle = '#FAF5EC';
-        ctx.fillRect(0, 0, 800, 600);
-        ctx.fillStyle = '#D6C4AE';
+        // Green Banker Lamps & Stacked Books on Table
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(285, 355, 22, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(282, 355, 6, 35);
+        ctx.fillStyle = '#c86d51';
+        ctx.fillRect(430, 372, 70, 18);
+        ctx.fillStyle = '#4e6e58';
+        ctx.fillRect(438, 356, 56, 16);
+
+      } else if (artStyle.startsWith('classroom')) {
+        // Bright Lecture / Seminar Classroom
+        ctx.fillStyle = '#f8f5f0';
+        ctx.fillRect(0, 0, 800, 410);
+        // Chalkboard / Whiteboard
+        ctx.fillStyle = '#2d4a3e';
+        ctx.fillRect(140, 60, 520, 210);
+        ctx.strokeStyle = '#9c6644';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(140, 60, 520, 210);
+        // Chalk Notes & Diagram
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(270, 165, 45, 0, Math.PI * 2);
+        ctx.moveTo(360, 130);
+        ctx.lineTo(590, 130);
+        ctx.moveTo(360, 165);
+        ctx.lineTo(550, 165);
+        ctx.moveTo(360, 200);
+        ctx.lineTo(510, 200);
+        ctx.stroke();
+
+        // Classroom Floor & Rows of Wooden Desks
+        ctx.fillStyle = '#d5bdaf';
         ctx.fillRect(0, 410, 800, 190);
-
-        ctx.fillStyle = '#FFFDF9';
-        ctx.fillRect(190, 95, 360, 195);
-        ctx.strokeStyle = '#6E4E37';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(190, 95, 360, 195);
-        ctx.strokeStyle = '#4F7363';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(235, 145); ctx.lineTo(385, 145); ctx.moveTo(235, 180); ctx.lineTo(340, 180); ctx.stroke();
-
-        ctx.fillStyle = '#DCEBF2';
-        ctx.fillRect(35, 85, 115, 230);
-        ctx.fillStyle = '#658C7A';
-        ctx.fillRect(35, 225, 115, 90);
-        ctx.strokeStyle = '#6E4E37';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(35, 85, 115, 230);
-
-        for (let row = 0; row < 2; row++) {
-          const y = 375 + row * 85;
-          [175, 435].forEach((dx) => {
-            ctx.fillStyle = '#B88B5E';
-            ctx.fillRect(dx, y, 210, 16);
-            ctx.fillStyle = '#543A28';
-            ctx.fillRect(dx + 18, y + 16, 12, 65);
-            ctx.fillRect(dx + 180, y + 16, 12, 65);
-          });
-        }
-
-      } else if (artStyle === 'campus_park') {
-        drawHualienSkyAndMountains({ skyTop: '#E1EFE6', skyBottom: '#FBF5E8' });
-        ctx.fillStyle = '#6E947A';
-        ctx.fillRect(0, 365, 800, 235);
-        ctx.fillStyle = '#E6DDD0';
-        ctx.beginPath();
-        ctx.moveTo(355, 365); ctx.lineTo(445, 365); ctx.lineTo(590, 600); ctx.lineTo(210, 600); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#6E4E37';
-        ctx.fillRect(150, 445, 125, 20);
-        ctx.fillRect(162, 465, 12, 32);
-        ctx.fillRect(250, 465, 12, 32);
-
-        ctx.fillRect(525, 445, 125, 20);
-        ctx.fillRect(537, 465, 12, 32);
-        ctx.fillRect(625, 465, 12, 32);
-        drawCampusTrees([[130, 395, 1.3], [260, 375, 1.0], [560, 375, 1.05], [685, 395, 1.35]]);
-
-      } else if (artStyle === 'covered_walkway') {
-        drawHualienSkyAndMountains();
-        ctx.fillStyle = '#E6DDD0';
-        ctx.fillRect(0, 380, 800, 220);
-        ctx.fillStyle = '#F5EFE6';
-        ctx.fillRect(130, 185, 540, 200);
-        ctx.fillStyle = '#C87D55';
-        ctx.beginPath();
-        ctx.moveTo(110, 188); ctx.lineTo(170, 148); ctx.lineTo(630, 148); ctx.lineTo(690, 188); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#6E4E37';
-        for (let ax = 175; ax <= 585; ax += 70) {
-          ctx.beginPath();
-          ctx.arc(ax + 22, 320, 22, Math.PI, 0);
-          ctx.lineTo(ax + 44, 385);
-          ctx.lineTo(ax, 385);
-          ctx.closePath();
-          ctx.fill();
-        }
-        drawCampusTrees([[85, 385, 1.15], [715, 385, 1.15]]);
-
-      } else if (artStyle === 'cafeteria') {
-        ctx.fillStyle = '#FBF4E9';
-        ctx.fillRect(0, 0, 800, 600);
-        ctx.fillStyle = '#DFD2C0';
-        ctx.fillRect(0, 415, 800, 185);
-        [95, 445].forEach((wx) => {
-          ctx.fillStyle = '#DCEBF2';
-          ctx.fillRect(wx, 85, 260, 210);
-          ctx.fillStyle = '#6E947A';
-          ctx.fillRect(wx, 215, 260, 80);
-          ctx.strokeStyle = '#6E4E37';
-          ctx.lineWidth = 8;
-          ctx.strokeRect(wx, 85, 260, 210);
-        });
-        [225, 575].forEach((tx) => {
-          ctx.fillStyle = '#C87D55';
-          ctx.beginPath(); ctx.arc(tx, 145, 28, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = '#8C674B';
-          ctx.fillRect(tx - 115, 435, 230, 20);
-          ctx.fillRect(tx - 85, 455, 16, 95);
-          ctx.fillRect(tx + 69, 455, 16, 95);
-        });
-
-      } else if (artStyle === 'sports_field') {
-        drawHualienSkyAndMountains({ skyTop: '#CFE6F2', skyBottom: '#FBF3E4' });
-        ctx.fillStyle = '#6B9978';
-        ctx.fillRect(0, 355, 800, 245);
-        ctx.fillStyle = '#C87D55';
-        ctx.beginPath();
-        ctx.ellipse(400, 475, 340, 105, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#FFFDF9';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = '#4F7363';
-        ctx.beginPath();
-        ctx.ellipse(400, 475, 255, 68, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.strokeRect(275, 445, 250, 60);
-
-      } else if (artStyle === 'tree_avenue') {
-        drawHualienSkyAndMountains();
-        ctx.fillStyle = '#739982';
-        ctx.fillRect(0, 360, 800, 240);
-        ctx.fillStyle = '#D9B99B';
-        ctx.beginPath();
-        ctx.moveTo(355, 360); ctx.lineTo(445, 360); ctx.lineTo(640, 600); ctx.lineTo(160, 600); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255, 246, 214, 0.35)';
-        ctx.beginPath();
-        ctx.moveTo(380, 180); ctx.lineTo(540, 600); ctx.lineTo(280, 600); ctx.closePath();
-        ctx.fill();
-        drawCampusTrees([[240, 385, 1.3], [560, 385, 1.3], [140, 460, 1.55], [660, 460, 1.55]]);
-
-      } else {
-        // 'pond_park': Campus Park & Reflection Pond
-        drawHualienSkyAndMountains({ skyTop: '#D9ECEB', skyBottom: '#F9F3E6' });
-        ctx.fillStyle = '#6C947B';
-        ctx.fillRect(0, 355, 800, 245);
-        ctx.fillStyle = '#8FC1C9';
-        ctx.beginPath();
-        ctx.ellipse(400, 475, 310, 95, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#B8A99A';
-        ctx.lineWidth = 6;
-        ctx.stroke();
-        ctx.fillStyle = '#6E4E37';
-        ctx.fillRect(320, 265, 12, 110);
-        ctx.fillRect(468, 265, 12, 110);
-        ctx.fillStyle = '#4A3323';
-        ctx.beginPath();
-        ctx.moveTo(285, 268); ctx.lineTo(400, 202); ctx.lineTo(515, 268); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#4F7363';
-        [[270, 465], [310, 495], [510, 470], [475, 505]].forEach(([lx, ly]) => {
-          ctx.beginPath(); ctx.ellipse(lx, ly, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-
-      ctx.strokeStyle = 'rgba(110, 78, 55, 0.28)';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(5, 5, 790, 590);
-
-      return c;
-    }
-
-    /**
-     * ==========================================================================
-     * 4. STATE, PROGRESS PERSISTENCE & IMAGE PRELOADING
-     * ==========================================================================
-     */
-    const STORAGE_KEY = 'tcu_campus_explorer_save_v2';
-
-    const state = {
-      completedSpots: new Set(),
-      activeCampusId: 'zhongyang',
-      activeSpot: null,
-      difficulty: 'classic',
-      ghostGuide: false,
-      moves: 0,
-      seconds: 0,
-      timerHandle: null,
-      isComplete: false,
-      boardFadeAlpha: 1,
-      imageCache: {},
-      customImage: null
-    };
-
-    const audio = new CozyAudioEngine();
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.completed)) {
-            state.completedSpots = new Set(parsed.completed);
+        for (let r = 0; r < 2; r++) {
+          const y = 370 + r * 95;
+          for (let c = 0; c < 3; c++) {
+            const x = 95 + c * 215;
+            ctx.fillStyle = '#bc8a5f';
+            ctx.fillRect(x, y, 175, 22);
+            ctx.fillStyle = '#5c4b41';
+            ctx.fillRect(x + 20, y + 22, 12, 65);
+            ctx.fillRect(x + 143, y + 22, 12, 65);
           }
         }
-      } catch {
-        // Ignore storage errors
-      }
-    }
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ completed: Array.from(state.completedSpots) })
-        );
-      } catch {
-        // Ignore storage errors
-      }
-    }
+      } else if (artStyle.startsWith('cafeteria')) {
+        // Cozy Student Cafeteria & Lounge
+        ctx.fillStyle = '#ede0d4';
+        ctx.fillRect(0, 0, 800, 410);
+        // Hanging Pendant Lights
+        [210, 400, 590].forEach((lx) => {
+          ctx.strokeStyle = '#3d312a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(lx, 0);
+          ctx.lineTo(lx, 75);
+          ctx.stroke();
+          ctx.fillStyle = '#c86d51';
+          ctx.beginPath();
+          ctx.arc(lx, 95, 32, Math.PI, 0);
+          ctx.fill();
+        });
+        // Service Counter
+        ctx.fillStyle = '#7f5539';
+        ctx.fillRect(80, 230, 640, 180);
+        ctx.fillStyle = '#faf7f2';
+        ctx.fillRect(70, 218, 660, 18);
+        // Floor & Cafe Tables
+        ctx.fillStyle = '#ddb892';
+        ctx.fillRect(0, 410, 800, 190);
+        [180, 520].forEach((tx) => {
+          ctx.fillStyle = '#9c6644';
+          ctx.beginPath();
+          ctx.ellipse(tx + 50, 455, 85, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(tx + 42, 475, 16, 85);
+        });
 
-    function loadSpotImage(spot) {
-      return new Promise((resolve) => {
-        if (state.imageCache[spot.id]) {
-          resolve(state.imageCache[spot.id]);
-          return;
+      } else {
+        // Outdoor Campus Scenes (Mountains, Campus Buildings, Gardens, Track)
+        // Hualien Mountains
+        ctx.fillStyle = '#6b9080';
+        ctx.beginPath();
+        ctx.moveTo(0, 340);
+        ctx.lineTo(180, 175);
+        ctx.lineTo(360, 270);
+        ctx.lineTo(560, 145);
+        ctx.lineTo(800, 260);
+        ctx.lineTo(800, 360);
+        ctx.lineTo(0, 360);
+        ctx.fill();
+
+        ctx.fillStyle = '#4e6e58';
+        ctx.beginPath();
+        ctx.moveTo(0, 360);
+        ctx.lineTo(120, 240);
+        ctx.lineTo(310, 310);
+        ctx.lineTo(490, 215);
+        ctx.lineTo(710, 295);
+        ctx.lineTo(800, 245);
+        ctx.lineTo(800, 380);
+        ctx.lineTo(0, 380);
+        ctx.fill();
+
+        // Ground / Lawn / Track
+        if (artStyle.startsWith('sports')) {
+          ctx.fillStyle = '#65a30d';
+          ctx.fillRect(0, 360, 800, 240);
+          // Terracotta Running Track Curve
+          ctx.strokeStyle = '#c86d51';
+          ctx.lineWidth = 54;
+          ctx.beginPath();
+          ctx.ellipse(400, 495, 330, 110, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 10]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = '#7fb069';
+          ctx.fillRect(0, 360, 800, 240);
+          // Stone / Brick Pathway
+          ctx.fillStyle = '#e6ccb2';
+          ctx.beginPath();
+          ctx.moveTo(330, 360);
+          ctx.lineTo(470, 360);
+          ctx.lineTo(610, 600);
+          ctx.lineTo(190, 600);
+          ctx.fill();
         }
-        const img = new Image();
-        img.onload = () => {
-          state.imageCache[spot.id] = img;
-          resolve(img);
-        };
-        img.onerror = () => {
-          const fallbackCanvas = generateCampusArtwork(spot.artStyle);
-          state.imageCache[spot.id] = fallbackCanvas;
-          resolve(fallbackCanvas);
-        };
-        img.src = spot.imagePath;
-      });
-    }
 
-    function getSourcePreviewDataURL(source) {
-      if (!source) return '';
-      if (source instanceof HTMLCanvasElement) {
-        return source.toDataURL('image/jpeg', 0.9);
+        // Tzu Chi Campus Architecture (Stepped Roofs & Colonades)
+        if (!artStyle.startsWith('sports')) {
+          ctx.fillStyle = '#f8f5f0';
+          ctx.fillRect(170, 250, 460, 125);
+          // Traditional Stepped Gray-Blue Roof
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(140, 252);
+          ctx.lineTo(220, 205);
+          ctx.lineTo(580, 205);
+          ctx.lineTo(660, 252);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(230, 205);
+          ctx.lineTo(285, 172);
+          ctx.lineTo(515, 172);
+          ctx.lineTo(570, 205);
+          ctx.closePath();
+          ctx.fill();
+
+          // Arched Ground Colonnade
+          ctx.fillStyle = '#3d312a';
+          for (let a = 0; a < 7; a++) {
+            const ax = 195 + a * 60;
+            ctx.beginPath();
+            ctx.arc(ax + 20, 325, 18, Math.PI, 0);
+            ctx.lineTo(ax + 38, 375);
+            ctx.lineTo(ax + 2, 375);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Reflection Pond if Park/Pond
+        if (artStyle === 'park_pond') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(400, 490, 240, 72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+          // Lotus Pads
+          ctx.fillStyle = '#4e6e58';
+          ctx.beginPath();
+          ctx.ellipse(310, 485, 24, 10, 0, 0, Math.PI * 2);
+          ctx.ellipse(485, 505, 28, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Flanking Trees
+        [95, 705].forEach((tx) => {
+          ctx.fillStyle = '#5c4033';
+          ctx.fillRect(tx - 10, 310, 20, 95);
+          ctx.fillStyle = '#386641';
+          ctx.beginPath();
+          ctx.arc(tx, 285, 55, 0, Math.PI * 2);
+          ctx.arc(tx - 32, 310, 40, 0, Math.PI * 2);
+          ctx.arc(tx + 32, 310, 40, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
-      if (source.src && source.complete && source.naturalWidth > 0) {
-        return source.src;
-      }
-      return '';
+
+      return canvas;
     }
 
     /**
      * ==========================================================================
-     * 5. SPLIT-SCREEN BEZIER JIGSAW PUZZLE ENGINE (CANVAS)
+     * 4. JIGSAW PUZZLE ENGINE (BEZIER INTERLOCKING PIECES + DISORGANIZED TRAY)
      * ==========================================================================
      */
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
     class JigsawEngine {
-      constructor(canvasId) {
+      constructor(canvasId, onProgress, onComplete) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d');
+        this.onProgress = onProgress;
+        this.onComplete = onComplete;
 
         this.sourceImage = null;
         this.cols = 5;
         this.rows = 3;
         this.pieces = [];
-        this.sparkles = [];
+        this.showGuide = true;
 
         this.draggingPiece = null;
         this.dragOffsetX = 0;
         this.dragOffsetY = 0;
 
-        this.boardRect = { x: 0, y: 0, w: 0, h: 0 };
-        this.trayRect = { x: 0, y: 0, w: 0, h: 0 };
+        this.boardRect = { x: 24, y: 24, w: 400, h: 300 };
+        this.trayRect = { x: 450, y: 24, w: 350, h: 300 };
+        this.isMobileStacked = false;
 
-        this.bindPointerEvents();
-        window.addEventListener('resize', () => this.resize());
-        this.startRenderLoop();
+        this.bindEvents();
       }
 
-      resize() {
-        const parent = this.canvas.parentElement;
-        if (!parent) return;
-        const rect = parent.getBoundingClientRect();
-        // Ensure non-zero fallback dimensions even if container is briefly hidden
-        const w = Math.max(320, Math.round(rect.width) || 960);
-        const h = Math.max(240, Math.round(rect.height) || 540);
-        const dpr = window.devicePixelRatio || 1;
-
-        this.canvas.width = w * dpr;
-        this.canvas.height = h * dpr;
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        this.width = w;
-        this.height = h;
-        this.computeLayoutZones();
-
-        if (this.sourceImage && this.pieces.length > 0) {
-          this.rebuildPieceSprites();
-          this.repositionPiecesAfterResize();
-        }
-      }
-
-      computeLayoutZones() {
-        const isPortrait = this.width < 680;
-        const pad = isPortrait ? 14 : 24;
-
-        if (!isPortrait) {
-          const leftZoneW = this.width * 0.56 - pad * 1.5;
-          const availH = this.height - pad * 2;
-          let boardW = leftZoneW;
-          let boardH = boardW * 0.75;
-          if (boardH > availH) {
-            boardH = availH;
-            boardW = boardH * (4 / 3);
-          }
-          const boardX = pad + (leftZoneW - boardW) / 2;
-          const boardY = pad + (availH - boardH) / 2;
-          this.boardRect = { x: boardX, y: boardY, w: boardW, h: boardH };
-
-          const trayX = this.width * 0.56 + pad * 0.5;
-          const trayW = Math.max(120, this.width - trayX - pad);
-          this.trayRect = { x: trayX, y: pad, w: trayW, h: availH };
-        } else {
-          const topZoneH = this.height * 0.54 - pad * 1.5;
-          const availW = this.width - pad * 2;
-          let boardH = topZoneH;
-          let boardW = boardH * (4 / 3);
-          if (boardW > availW) {
-            boardW = availW;
-            boardH = boardW * 0.75;
-          }
-          const boardX = pad + (availW - boardW) / 2;
-          const boardY = pad + (topZoneH - boardH) / 2;
-          this.boardRect = { x: boardX, y: boardY, w: boardW, h: boardH };
-
-          const trayY = this.height * 0.54 + pad * 0.5;
-          const trayH = Math.max(100, this.height - trayY - pad);
-          this.trayRect = { x: pad, y: trayY, w: availW, h: trayH };
-        }
-      }
-
-      load(sourceImage, cols, rows) {
-        this.sourceImage = sourceImage;
+      loadPuzzle(imageSource, cols = 5, rows = 3) {
+        this.sourceImage = imageSource;
         this.cols = cols;
         this.rows = rows;
-        this.sparkles = [];
-        this.resize();
+        this.draggingPiece = null;
 
-        const hEdges = Array.from({ length: rows + 1 }, (_, r) =>
-          Array.from({ length: cols }, () =>
-            r === 0 || r === rows ? 0 : Math.random() < 0.5 ? 1 : -1
-          )
-        );
-        const vEdges = Array.from({ length: rows }, () =>
-          Array.from({ length: cols + 1 }, (_, c) =>
-            c === 0 || c === cols ? 0 : Math.random() < 0.5 ? 1 : -1
-          )
-        );
+        this.computeLayoutRects();
+        this.buildPieces();
+        this.scatterPiecesInTray(false);
+        this.render();
+      }
 
+      computeLayoutRects() {
+        const container = this.canvas.parentElement;
+        const rect = container.getBoundingClientRect();
+        const width = Math.max(320, rect.width || 900);
+        const height = Math.max(420, rect.height || 560);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.floor(width * dpr);
+        this.canvas.height = Math.floor(height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.viewW = width;
+        this.viewH = height;
+        this.isMobileStacked = width < 720;
+
+        if (this.isMobileStacked) {
+          // Stacked: Top Board, Bottom Piece Tray
+          const pad = 14;
+          const availW = width - pad * 2;
+          const maxBoardH = height * 0.48;
+          let boardW = availW;
+          let boardH = boardW * 0.75;
+          if (boardH > maxBoardH) {
+            boardH = maxBoardH;
+            boardW = boardH * (4 / 3);
+          }
+          const boardX = (width - boardW) / 2;
+          const boardY = pad + 22;
+          this.boardRect = { x: boardX, y: boardY, w: boardW, h: boardH };
+
+          const trayY = boardY + boardH + 18;
+          this.trayRect = {
+            x: pad,
+            y: trayY,
+            w: width - pad * 2,
+            h: Math.max(130, height - trayY - pad)
+          };
+        } else {
+          // Desktop Side-by-Side: Left Board (~52%), Right Felt Piece Tray (~48%)
+          const pad = 22;
+          const gap = 22;
+          const leftAreaW = (width - pad * 2 - gap) * 0.52;
+          const maxBoardH = height - pad * 2 - 28;
+
+          let boardW = leftAreaW;
+          let boardH = boardW * 0.75;
+          if (boardH > maxBoardH) {
+            boardH = maxBoardH;
+            boardW = boardH * (4 / 3);
+          }
+
+          const boardX = pad + (leftAreaW - boardW) / 2;
+          const boardY = pad + 24 + (maxBoardH - boardH) / 2;
+          this.boardRect = { x: boardX, y: boardY, w: boardW, h: boardH };
+
+          const trayX = pad + leftAreaW + gap;
+          this.trayRect = {
+            x: trayX,
+            y: pad + 24,
+            w: width - trayX - pad,
+            h: height - (pad + 24) - pad
+          };
+        }
+      }
+
+      buildPieces() {
         this.pieces = [];
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
+        const hTabs = Array.from({ length: this.rows }, () =>
+          Array.from({ length: this.cols - 1 }, () => (Math.random() > 0.5 ? 1 : -1))
+        );
+        const vTabs = Array.from({ length: this.rows - 1 }, () =>
+          Array.from({ length: this.cols }, () => (Math.random() > 0.5 ? 1 : -1))
+        );
+
+        const pieceW = this.boardRect.w / this.cols;
+        const pieceH = this.boardRect.h / this.rows;
+
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const top = r === 0 ? 0 : -vTabs[r - 1][c];
+            const bottom = r === this.rows - 1 ? 0 : vTabs[r][c];
+            const left = c === 0 ? 0 : -hTabs[r][c - 1];
+            const right = c === this.cols - 1 ? 0 : hTabs[r][c];
+
             this.pieces.push({
-              id: `${r}-${c}`,
+              id: r * this.cols + c,
               row: r,
               col: c,
-              top: -hEdges[r][c],
-              right: vEdges[r][c + 1],
-              bottom: hEdges[r + 1][c],
-              left: -vEdges[r][c],
+              top,
+              right,
+              bottom,
+              left,
+              targetX: this.boardRect.x + c * pieceW,
+              targetY: this.boardRect.y + r * pieceH,
               x: 0,
               y: 0,
-              angle: (Math.random() - 0.5) * 0.48,
-              relTrayX: Math.random(),
-              relTrayY: Math.random(),
-              placed: false,
-              sprite: null,
-              padX: 0,
-              padY: 0
+              rotation: 0,
+              placed: false
             });
           }
         }
-
-        this.rebuildPieceSprites();
-        this.tidyUnplacedPieces(false);
       }
 
-      tracePiecePath(ctx, w, h, top, right, bottom, left) {
-        const tabW = Math.min(w, h) * 0.22;
-        const neck = tabW * 0.36;
-
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-
-        if (top === 0) {
-          ctx.lineTo(w, 0);
-        } else {
-          const s = top;
-          ctx.lineTo(w * 0.36, 0);
-          ctx.bezierCurveTo(w * 0.36, -s * neck, w * 0.29, -s * tabW, w * 0.5, -s * tabW);
-          ctx.bezierCurveTo(w * 0.71, -s * tabW, w * 0.64, -s * neck, w * 0.64, 0);
-          ctx.lineTo(w, 0);
-        }
-
-        if (right === 0) {
-          ctx.lineTo(w, h);
-        } else {
-          const s = right;
-          ctx.lineTo(w, h * 0.36);
-          ctx.bezierCurveTo(w + s * neck, h * 0.36, w + s * tabW, h * 0.29, w + s * tabW, h * 0.5);
-          ctx.bezierCurveTo(w + s * tabW, h * 0.71, w + s * neck, h * 0.64, w, h * 0.64);
-          ctx.lineTo(w, h);
-        }
-
-        if (bottom === 0) {
-          ctx.lineTo(0, h);
-        } else {
-          const s = bottom;
-          ctx.lineTo(w * 0.64, h);
-          ctx.bezierCurveTo(w * 0.64, h + s * neck, w * 0.71, h + s * tabW, w * 0.5, h + s * tabW);
-          ctx.bezierCurveTo(w * 0.29, h + s * tabW, w * 0.36, h + s * neck, w * 0.36, h);
-          ctx.lineTo(0, h);
-        }
-
-        if (left === 0) {
-          ctx.closePath();
-        } else {
-          const s = left;
-          ctx.lineTo(0, h * 0.64);
-          ctx.bezierCurveTo(-s * neck, h * 0.64, -s * tabW, h * 0.71, -s * tabW, h * 0.5);
-          ctx.bezierCurveTo(-s * tabW, h * 0.29, -s * neck, h * 0.36, 0, h * 0.36);
-          ctx.closePath();
-        }
-      }
-
-      rebuildPieceSprites() {
-        const cellW = Math.max(12, this.boardRect.w / this.cols);
-        const cellH = Math.max(12, this.boardRect.h / this.rows);
-        const tabPad = Math.ceil(Math.min(cellW, cellH) * 0.32);
-
-        const srcW = this.sourceImage.naturalWidth || this.sourceImage.width || 800;
-        const srcH = this.sourceImage.naturalHeight || this.sourceImage.height || 600;
-        const targetRatio = 4 / 3;
-        const srcRatio = srcW / srcH;
-
-        let cropX = 0, cropY = 0, cropW = srcW, cropH = srcH;
-        if (srcRatio > targetRatio) {
-          cropW = srcH * targetRatio;
-          cropX = (srcW - cropW) / 2;
-        } else if (srcRatio < targetRatio) {
-          cropH = srcW / targetRatio;
-          cropY = (srcH - cropH) / 2;
-        }
-
-        const dpr = window.devicePixelRatio || 1;
-
-        this.pieces.forEach((p) => {
-          p.padX = tabPad;
-          p.padY = tabPad;
-
-          const off = document.createElement('canvas');
-          off.width = Math.max(1, Math.round((cellW + tabPad * 2) * dpr));
-          off.height = Math.max(1, Math.round((cellH + tabPad * 2) * dpr));
-          const octx = off.getContext('2d');
-          octx.scale(dpr, dpr);
-
-          octx.save();
-          octx.translate(tabPad, tabPad);
-          this.tracePiecePath(octx, cellW, cellH, p.top, p.right, p.bottom, p.left);
-          octx.clip();
-
-          octx.drawImage(
-            this.sourceImage,
-            cropX,
-            cropY,
-            cropW,
-            cropH,
-            -p.col * cellW,
-            -p.row * cellH,
-            this.boardRect.w,
-            this.boardRect.h
-          );
-
-          octx.lineWidth = 2;
-          octx.strokeStyle = 'rgba(255, 253, 249, 0.55)';
-          octx.stroke();
-          octx.restore();
-
-          octx.save();
-          octx.translate(tabPad, tabPad);
-          this.tracePiecePath(octx, cellW, cellH, p.top, p.right, p.bottom, p.left);
-          octx.lineWidth = 1.25;
-          octx.strokeStyle = 'rgba(44, 38, 33, 0.38)';
-          octx.stroke();
-          octx.restore();
-
-          p.sprite = off;
-        });
-      }
-
-      repositionPiecesAfterResize() {
-        const cellW = this.boardRect.w / this.cols;
-        const cellH = this.boardRect.h / this.rows;
-        const margin = 14;
-        const usableW = Math.max(30, this.trayRect.w - cellW - margin * 2);
-        const usableH = Math.max(30, this.trayRect.h - cellH - margin * 2);
-
-        this.pieces.forEach((p) => {
-          if (p.placed) {
-            p.x = this.boardRect.x + p.col * cellW;
-            p.y = this.boardRect.y + p.row * cellH;
-          } else {
-            p.x = this.trayRect.x + margin + p.relTrayX * usableW;
-            p.y = this.trayRect.y + margin + p.relTrayY * usableH;
-          }
-        });
-      }
-
-      tidyUnplacedPieces(playAudio = true) {
+      scatterPiecesInTray(neatGrid = false) {
+        const pieceW = this.boardRect.w / this.cols;
+        const pieceH = this.boardRect.h / this.rows;
         const unplaced = this.pieces.filter((p) => !p.placed);
-        if (unplaced.length === 0) return;
 
+        // Shuffle order so pieces mix randomly across the tray
         for (let i = unplaced.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [unplaced[i], unplaced[j]] = [unplaced[j], unplaced[i]];
         }
 
-        const cellW = this.boardRect.w / this.cols;
-        const cellH = this.boardRect.h / this.rows;
-        const margin = 16;
-        const usableW = Math.max(36, this.trayRect.w - cellW - margin * 2);
-        const usableH = Math.max(36, this.trayRect.h - cellH - margin * 2);
+        const marginX = pieceW * 0.22;
+        const marginY = pieceH * 0.22;
+        const usableW = Math.max(pieceW, this.trayRect.w - pieceW - marginX * 2);
+        const usableH = Math.max(pieceH, this.trayRect.h - pieceH - marginY * 2);
 
-        unplaced.forEach((p) => {
-          p.relTrayX = 0.04 + Math.random() * 0.92;
-          p.relTrayY = 0.04 + Math.random() * 0.92;
-          p.angle = (Math.random() - 0.5) * 0.52;
+        if (neatGrid && unplaced.length > 0) {
+          const gridCols = Math.max(2, Math.ceil(Math.sqrt(unplaced.length * (usableW / usableH))));
+          const gridRows = Math.ceil(unplaced.length / gridCols);
+          unplaced.forEach((p, idx) => {
+            const gc = idx % gridCols;
+            const gr = Math.floor(idx / gridCols);
+            const stepX = gridCols > 1 ? usableW / (gridCols - 1) : 0;
+            const stepY = gridRows > 1 ? usableH / (gridRows - 1) : 0;
+            p.x = this.trayRect.x + marginX + gc * stepX;
+            p.y = this.trayRect.y + marginY + gr * stepY;
+            p.rotation = (Math.random() - 0.5) * 0.14;
+          });
+        } else {
+          // Disorganized scattered & tilted positions on the right tray
+          unplaced.forEach((p) => {
+            p.x = this.trayRect.x + marginX + Math.random() * usableW;
+            p.y = this.trayRect.y + marginY + Math.random() * usableH;
+            p.rotation = (Math.random() - 0.5) * 0.52; // ~ -15 deg to +15 deg tilt
+          });
+        }
 
-          p.x = this.trayRect.x + margin + p.relTrayX * usableW;
-          p.y = this.trayRect.y + margin + p.relTrayY * usableH;
-
-          const idx = this.pieces.indexOf(p);
-          if (idx > -1) {
-            this.pieces.splice(idx, 1);
-            this.pieces.push(p);
-          }
-        });
-
-        if (playAudio) audio.playTidy();
+        this.render();
       }
 
-      spawnSnapSparkles(x, y, w, h) {
-        for (let i = 0; i < 16; i++) {
-          const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
-          const speed = 1.4 + Math.random() * 2.8;
-          this.sparkles.push({
-            x: x + w / 2 + (Math.random() - 0.5) * w * 0.5,
-            y: y + h / 2 + (Math.random() - 0.5) * h * 0.5,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            size: 2.5 + Math.random() * 2.5,
-            alpha: 1,
-            color: i % 2 === 0 ? '#C87D55' : '#4F7363'
+      resize() {
+        if (!this.sourceImage) return;
+        this.computeLayoutRects();
+        if (this.pieces.length > 0) {
+          const pieceW = this.boardRect.w / this.cols;
+          const pieceH = this.boardRect.h / this.rows;
+          const minX = this.trayRect.x + pieceW * 0.15;
+          const maxX = Math.max(minX, this.trayRect.x + this.trayRect.w - pieceW * 1.15);
+          const minY = this.trayRect.y + pieceH * 0.15;
+          const maxY = Math.max(minY, this.trayRect.y + this.trayRect.h - pieceH * 1.15);
+
+          this.pieces.forEach((p) => {
+            p.targetX = this.boardRect.x + p.col * pieceW;
+            p.targetY = this.boardRect.y + p.row * pieceH;
+            if (p.placed) {
+              p.x = p.targetX;
+              p.y = p.targetY;
+              p.rotation = 0;
+            } else {
+              p.x = Math.max(minX, Math.min(maxX, p.x));
+              p.y = Math.max(minY, Math.min(maxY, p.y));
+            }
           });
+        }
+        this.render();
+      }
+
+      tracePiecePath(ctx, w, h, top, right, bottom, left) {
+        const tabW = w * 0.22;
+        const tabH = h * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+
+        // Top Edge
+        if (top === 0) {
+          ctx.lineTo(w, 0);
+        } else {
+          const s = top;
+          ctx.lineTo(w * 0.36, 0);
+          ctx.bezierCurveTo(w * 0.34, -s * tabH * 0.9, w * 0.66, -s * tabH * 0.9, w * 0.64, 0);
+          ctx.lineTo(w, 0);
+        }
+
+        // Right Edge
+        if (right === 0) {
+          ctx.lineTo(w, h);
+        } else {
+          const s = right;
+          ctx.lineTo(w, h * 0.36);
+          ctx.bezierCurveTo(w + s * tabW * 0.9, h * 0.34, w + s * tabW * 0.9, h * 0.66, w, h * 0.64);
+          ctx.lineTo(w, h);
+        }
+
+        // Bottom Edge
+        if (bottom === 0) {
+          ctx.lineTo(0, h);
+        } else {
+          const s = bottom;
+          ctx.lineTo(w * 0.64, h);
+          ctx.bezierCurveTo(w * 0.66, h + s * tabH * 0.9, w * 0.34, h + s * tabH * 0.9, w * 0.36, h);
+          ctx.lineTo(0, h);
+        }
+
+        // Left Edge
+        if (left === 0) {
+          ctx.lineTo(0, 0);
+        } else {
+          const s = left;
+          ctx.lineTo(0, h * 0.64);
+          ctx.bezierCurveTo(-s * tabW * 0.9, h * 0.66, -s * tabW * 0.9, h * 0.34, 0, h * 0.36);
+          ctx.lineTo(0, 0);
+        }
+
+        ctx.closePath();
+      }
+
+      render() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.viewW, this.viewH);
+
+        // Background Workspace Table
+        ctx.fillStyle = '#EFE9DD';
+        ctx.fillRect(0, 0, this.viewW, this.viewH);
+
+        // Section Headers
+        ctx.fillStyle = '#4A3B33';
+        ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('1. ARRANGE PUZZLE HERE', this.boardRect.x, this.boardRect.y - 8);
+        ctx.fillText('2. JIGSAW PIECES TRAY', this.trayRect.x, this.trayRect.y - 8);
+
+        // Left Board Frame
+        drawRoundedRect(ctx, this.boardRect.x - 4, this.boardRect.y - 4, this.boardRect.w + 8, this.boardRect.h + 8, 14);
+        ctx.fillStyle = '#FDFBF7';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(61, 49, 42, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Faint Ghost Guide Image inside Left Board
+        if (this.showGuide && this.sourceImage) {
+          ctx.save();
+          ctx.globalAlpha = 0.2;
+          ctx.drawImage(this.sourceImage, this.boardRect.x, this.boardRect.y, this.boardRect.w, this.boardRect.h);
+          ctx.restore();
+        }
+
+        // Subtle Grid Lines on Board
+        const pieceW = this.boardRect.w / this.cols;
+        const pieceH = this.boardRect.h / this.rows;
+        ctx.strokeStyle = 'rgba(61, 49, 42, 0.1)';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < this.cols; c++) {
+          ctx.beginPath();
+          ctx.moveTo(this.boardRect.x + c * pieceW, this.boardRect.y);
+          ctx.lineTo(this.boardRect.x + c * pieceW, this.boardRect.y + this.boardRect.h);
+          ctx.stroke();
+        }
+        for (let r = 1; r < this.rows; r++) {
+          ctx.beginPath();
+          ctx.moveTo(this.boardRect.x, this.boardRect.y + r * pieceH);
+          ctx.lineTo(this.boardRect.x + this.boardRect.w, this.boardRect.y + r * pieceH);
+          ctx.stroke();
+        }
+
+        // Right Felt Piece Tray
+        drawRoundedRect(ctx, this.trayRect.x, this.trayRect.y, this.trayRect.w, this.trayRect.h, 16);
+        ctx.fillStyle = '#E3ECE5';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(78, 110, 88, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw Placed Pieces First, Then Unplaced Pieces, Then Active Dragging Piece on Top
+        const placed = this.pieces.filter((p) => p.placed);
+        const unplaced = this.pieces.filter((p) => !p.placed && p !== this.draggingPiece);
+
+        placed.forEach((p) => this.drawSinglePiece(p, pieceW, pieceH, false));
+        unplaced.forEach((p) => this.drawSinglePiece(p, pieceW, pieceH, false));
+        if (this.draggingPiece) {
+          this.drawSinglePiece(this.draggingPiece, pieceW, pieceH, true);
         }
       }
 
-      bindPointerEvents() {
-        const getPos = (e) => {
-          const rect = this.canvas.getBoundingClientRect();
-          return {
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top
-          };
+      drawSinglePiece(piece, pieceW, pieceH, isDragging) {
+        if (!this.sourceImage) return;
+        const ctx = this.ctx;
+
+        ctx.save();
+        const cx = piece.x + pieceW / 2;
+        const cy = piece.y + pieceH / 2;
+        ctx.translate(cx, cy);
+        if (!piece.placed && !isDragging) {
+          ctx.rotate(piece.rotation);
+        }
+        if (isDragging) {
+          ctx.scale(1.05, 1.05);
+          ctx.shadowColor = 'rgba(61, 49, 42, 0.38)';
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 8;
+        } else if (!piece.placed) {
+          ctx.shadowColor = 'rgba(61, 49, 42, 0.2)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 3;
+        }
+        ctx.translate(-pieceW / 2, -pieceH / 2);
+
+        this.tracePiecePath(ctx, pieceW, pieceH, piece.top, piece.right, piece.bottom, piece.left);
+        ctx.save();
+        ctx.clip();
+
+        // Draw slice of sourceImage aligned to the piece's board offset
+        const offsetX = -piece.col * pieceW;
+        const offsetY = -piece.row * pieceH;
+        ctx.drawImage(this.sourceImage, offsetX, offsetY, this.boardRect.w, this.boardRect.h);
+        ctx.restore();
+
+        // Piece Edge Highlight & Bevel Stroke
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = piece.placed ? 0.9 : 1.75;
+        ctx.strokeStyle = piece.placed ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.85)';
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      getPointerPos(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
         };
+      }
 
+      bindEvents() {
         this.canvas.addEventListener('pointerdown', (e) => {
-          if (state.isComplete) return;
-          const pos = getPos(e);
-          const cellW = this.boardRect.w / this.cols;
-          const cellH = this.boardRect.h / this.rows;
+          if (!this.sourceImage) return;
+          const pos = this.getPointerPos(e);
+          const pieceW = this.boardRect.w / this.cols;
+          const pieceH = this.boardRect.h / this.rows;
 
-          for (let i = this.pieces.length - 1; i >= 0; i--) {
-            const p = this.pieces[i];
-            if (p.placed) continue;
-
+          // Hit-test unplaced pieces in reverse draw order (topmost first)
+          const unplaced = this.pieces.filter((p) => !p.placed);
+          for (let i = unplaced.length - 1; i >= 0; i--) {
+            const p = unplaced[i];
             if (
-              pos.x >= p.x - 10 &&
-              pos.x <= p.x + cellW + 10 &&
-              pos.y >= p.y - 10 &&
-              pos.y <= p.y + cellH + 10
+              pos.x >= p.x - pieceW * 0.15 &&
+              pos.x <= p.x + pieceW * 1.15 &&
+              pos.y >= p.y - pieceH * 0.15 &&
+              pos.y <= p.y + pieceH * 1.15
             ) {
               this.draggingPiece = p;
               this.dragOffsetX = pos.x - p.x;
               this.dragOffsetY = pos.y - p.y;
-              p.angle = 0;
 
-              this.pieces.splice(i, 1);
+              // Move piece to top of stack
+              this.pieces = this.pieces.filter((item) => item !== p);
               this.pieces.push(p);
 
               this.canvas.setPointerCapture(e.pointerId);
-              audio.playPickup();
+              if (this.onPickupCallback) this.onPickupCallback();
+              this.render();
               break;
             }
           }
@@ -1858,605 +1621,422 @@
 
         this.canvas.addEventListener('pointermove', (e) => {
           if (!this.draggingPiece) return;
-          const pos = getPos(e);
-          const cellW = this.boardRect.w / this.cols;
-          const cellH = this.boardRect.h / this.rows;
+          const pos = this.getPointerPos(e);
+          const pieceW = this.boardRect.w / this.cols;
+          const pieceH = this.boardRect.h / this.rows;
 
-          this.draggingPiece.x = Math.max(4, Math.min(this.width - cellW - 4, pos.x - this.dragOffsetX));
-          this.draggingPiece.y = Math.max(4, Math.min(this.height - cellH - 4, pos.y - this.dragOffsetY));
+          this.draggingPiece.x = Math.max(0, Math.min(this.viewW - pieceW, pos.x - this.dragOffsetX));
+          this.draggingPiece.y = Math.max(0, Math.min(this.viewH - pieceH, pos.y - this.dragOffsetY));
+          this.render();
         });
 
-        const endDrag = () => {
+        const releasePiece = () => {
           if (!this.draggingPiece) return;
           const p = this.draggingPiece;
           this.draggingPiece = null;
 
-          state.moves += 1;
-          document.getElementById('stat-moves').textContent = state.moves;
+          const pieceW = this.boardRect.w / this.cols;
+          const snapThreshold = Math.max(24, pieceW * 0.34);
+          const dist = Math.hypot(p.x - p.targetX, p.y - p.targetY);
 
-          const cellW = this.boardRect.w / this.cols;
-          const cellH = this.boardRect.h / this.rows;
-          const targetX = this.boardRect.x + p.col * cellW;
-          const targetY = this.boardRect.y + p.row * cellH;
-
-          const snapRadius = Math.min(cellW, cellH) * 0.36;
-          const dist = Math.hypot(p.x - targetX, p.y - targetY);
-
-          if (dist <= snapRadius) {
-            p.x = targetX;
-            p.y = targetY;
-            p.angle = 0;
+          if (dist <= snapThreshold) {
+            p.x = p.targetX;
+            p.y = p.targetY;
+            p.rotation = 0;
             p.placed = true;
-            audio.playSnap();
-            this.spawnSnapSparkles(targetX, targetY, cellW, cellH);
 
-            const idx = this.pieces.indexOf(p);
-            if (idx > -1) {
-              this.pieces.splice(idx, 1);
-              this.pieces.unshift(p);
+            const placedCount = this.pieces.filter((item) => item.placed).length;
+            if (this.onProgress) this.onProgress(placedCount, this.pieces.length, true);
+            if (placedCount === this.pieces.length && this.onComplete) {
+              setTimeout(() => this.onComplete(), 260);
             }
-
-            onPieceSnapped();
-          } else {
-            p.angle = (Math.random() - 0.5) * 0.42;
-            const margin = 14;
-            const usableW = Math.max(30, this.trayRect.w - cellW - margin * 2);
-            const usableH = Math.max(30, this.trayRect.h - cellH - margin * 2);
-            p.relTrayX = Math.max(0, Math.min(1, (p.x - this.trayRect.x - margin) / usableW));
-            p.relTrayY = Math.max(0, Math.min(1, (p.y - this.trayRect.y - margin) / usableH));
           }
+
+          this.render();
         };
 
-        this.canvas.addEventListener('pointerup', endDrag);
-        this.canvas.addEventListener('pointercancel', endDrag);
-      }
-
-      startRenderLoop() {
-        const render = () => {
-          this.draw();
-          requestAnimationFrame(render);
-        };
-        requestAnimationFrame(render);
-      }
-
-      draw() {
-        const ctx = this.ctx;
-        if (!this.width || !this.height) return;
-        ctx.clearRect(0, 0, this.width, this.height);
-
-        // 1. Right-hand Felt Piece Tray
-        ctx.save();
-        ctx.fillStyle = '#E4ECE6';
-        ctx.beginPath();
-        ctx.roundRect(this.trayRect.x, this.trayRect.y, this.trayRect.w, this.trayRect.h, 16);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(79, 115, 99, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7, 5]);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.fillStyle = 'rgba(46, 70, 59, 0.45)';
-        ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          'SCATTERED PIECE TRAY',
-          this.trayRect.x + this.trayRect.w / 2,
-          this.trayRect.y + 18
-        );
-        ctx.restore();
-
-        // 2. Left-hand Wooden Puzzle Board
-        ctx.save();
-        ctx.fillStyle = '#E6DDD0';
-        ctx.shadowColor = 'rgba(44, 38, 33, 0.14)';
-        ctx.shadowBlur = 14;
-        ctx.shadowOffsetY = 4;
-        ctx.beginPath();
-        ctx.roundRect(this.boardRect.x - 8, this.boardRect.y - 8, this.boardRect.w + 16, this.boardRect.h + 16, 14);
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#6E4E37';
-        ctx.stroke();
-        ctx.restore();
-
-        if (this.sourceImage && state.ghostGuide && !state.isComplete) {
-          ctx.save();
-          ctx.globalAlpha = 0.22;
-          ctx.drawImage(this.sourceImage, this.boardRect.x, this.boardRect.y, this.boardRect.w, this.boardRect.h);
-          ctx.restore();
-        }
-
-        const cellW = this.boardRect.w / this.cols;
-        const cellH = this.boardRect.h / this.rows;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(110, 78, 55, 0.16)';
-        ctx.lineWidth = 1;
-        this.pieces.forEach((p) => {
-          ctx.save();
-          ctx.translate(this.boardRect.x + p.col * cellW, this.boardRect.y + p.row * cellH);
-          this.tracePiecePath(ctx, cellW, cellH, p.top, p.right, p.bottom, p.left);
-          ctx.stroke();
-          ctx.restore();
-        });
-        ctx.restore();
-
-        // 3. Draw Pieces (Locked First, Unplaced Scattered Above, Dragged on Top)
-        this.pieces.forEach((p) => {
-          if (!p.sprite || p.sprite.width === 0 || p.sprite.height === 0) return;
-          const isDragged = this.draggingPiece === p;
-
-          ctx.save();
-          if (isDragged) {
-            const cx = p.x + cellW / 2;
-            const cy = p.y + cellH / 2;
-            ctx.translate(cx, cy);
-            ctx.scale(1.05, 1.05);
-            ctx.translate(-cx, -cy);
-            ctx.shadowColor = 'rgba(44, 38, 33, 0.35)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 8;
-          } else if (!p.placed) {
-            const cx = p.x + cellW / 2;
-            const cy = p.y + cellH / 2;
-            ctx.translate(cx, cy);
-            ctx.rotate(p.angle || 0);
-            ctx.translate(-cx, -cy);
-            ctx.shadowColor = 'rgba(44, 38, 33, 0.24)';
-            ctx.shadowBlur = 7;
-            ctx.shadowOffsetY = 3;
-          }
-
-          ctx.drawImage(
-            p.sprite,
-            p.x - p.padX,
-            p.y - p.padY,
-            cellW + p.padX * 2,
-            cellH + p.padY * 2
-          );
-          ctx.restore();
-        });
-
-        // 4. Seamless Full Photo Overlay upon Completion
-        if (state.isComplete && this.sourceImage) {
-          ctx.save();
-          ctx.globalAlpha = state.boardFadeAlpha;
-          ctx.drawImage(this.sourceImage, this.boardRect.x, this.boardRect.y, this.boardRect.w, this.boardRect.h);
-          ctx.restore();
-        }
-
-        // 5. Golden Snap Sparkle Particles
-        for (let i = this.sparkles.length - 1; i >= 0; i--) {
-          const s = this.sparkles[i];
-          s.x += s.vx;
-          s.y += s.vy;
-          s.alpha -= 0.032;
-          if (s.alpha <= 0) {
-            this.sparkles.splice(i, 1);
-            continue;
-          }
-          ctx.save();
-          ctx.globalAlpha = s.alpha;
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+        this.canvas.addEventListener('pointerup', releasePiece);
+        this.canvas.addEventListener('pointercancel', releasePiece);
       }
     }
 
     /**
      * ==========================================================================
-     * 6. SCREEN ROUTING, CAMPUS CARDS & GAMEPLAY FLOW
+     * 5. APPLICATION STATE, SCREEN ROUTING & EVENT WIRING
      * ==========================================================================
      */
-    let puzzleEngine = null;
+    const appState = {
+      activeCampusId: 'zhongyang',
+      activeSpot: null,
+      cols: 5,
+      rows: 3,
+      completedSpots: new Set(),
+      imageCache: {},
+      timerSeconds: 0,
+      timerInterval: null
+    };
+
+    const audio = new CozyAudioEngine();
+    let jigsaw = null;
+    let campusRenderToken = 0;
 
     function showScreen(screenId) {
       ['screen-map', 'screen-campus', 'screen-puzzle'].forEach((id) => {
         document.getElementById(id).classList.toggle('hidden', id !== screenId);
       });
-
-      if (screenId === 'screen-map') {
-        stopPuzzleTimer();
-        document.getElementById('header-breadcrumb').textContent =
-          'Campus Map • Select Zhongyang, Jianguo, or Jieren';
-        renderMapCampusCards();
-      } else if (screenId === 'screen-campus') {
-        stopPuzzleTimer();
-        const campus = CAMPUS_DATA.find((c) => c.id === state.activeCampusId);
-        document.getElementById('header-breadcrumb').textContent =
-          `Campus Map / ${campus ? campus.name : 'Campus'} (6 School Areas)`;
-      } else if (screenId === 'screen-puzzle') {
-        const campus = CAMPUS_DATA.find((c) => c.id === state.activeCampusId);
-        document.getElementById('header-breadcrumb').textContent =
-          `${campus ? campus.name : 'Custom'} / ${state.activeSpot ? state.activeSpot.title : 'Puzzle'}`;
+      if (screenId !== 'screen-puzzle') {
+        clearInterval(appState.timerInterval);
       }
     }
 
-    function updateGlobalProgressUI() {
-      const totalSpots = CAMPUS_DATA.reduce((sum, c) => sum + c.spots.length, 0);
-      const done = state.completedSpots.size;
-      const pct = Math.round((done / totalSpots) * 100);
-
-      document.getElementById('global-progress-text').textContent = `${done} / ${totalSpots} Explored`;
-      document.getElementById('map-progress-pct').textContent = `${pct}%`;
-      document.getElementById('map-progress-bar').style.width = `${pct}%`;
-      document.getElementById('map-progress-sub').textContent = `${done} of ${totalSpots} school areas solved`;
-
-      CAMPUS_DATA.forEach((campus) => {
-        const solvedInCampus = campus.spots.filter((s) => state.completedSpots.has(s.id)).length;
-        const badge = document.getElementById(`pin-badge-${campus.id}`);
-        if (badge) {
-          badge.textContent = `${solvedInCampus} / ${campus.spots.length} Spots`;
-        }
-      });
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
     }
 
-    function renderMapCampusCards() {
-      updateGlobalProgressUI();
-      const container = document.getElementById('campus-cards-column');
+    function updateGlobalProgress() {
+      const total = CAMPUS_DATA.reduce((sum, c) => sum + c.spots.length, 0);
+      document.getElementById('global-progress-text').textContent =
+        `${appState.completedSpots.size} / ${total} Areas Solved`;
+      renderCampusQuickCards();
+    }
+
+    function renderCampusQuickCards() {
+      const container = document.getElementById('campus-quick-cards');
       container.innerHTML = '';
 
       CAMPUS_DATA.forEach((campus) => {
-        const solvedCount = campus.spots.filter((s) => state.completedSpots.has(s.id)).length;
-        const allDone = solvedCount === campus.spots.length;
-
+        const solved = campus.spots.filter((s) => appState.completedSpots.has(s.id)).length;
         const card = document.createElement('button');
         card.type = 'button';
         card.className =
-          'btn-cozy w-full text-left bg-cream-50 hover:bg-cream-100/80 rounded-3xl border-2 border-walnut-600/20 hover:border-sage-500 p-4 shadow-xs flex flex-col justify-between transition-all';
+          'btn-cozy text-left bg-cream-50 hover:bg-cream-100 rounded-3xl p-4 sm:p-5 border border-walnut-900/15 hover:border-terracotta-500/50 shadow-xs flex flex-col justify-between';
 
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider text-cream-50" style="background-color:${campus.pinColor}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white text-xs font-extrabold">
                 Pin ${campus.pinLetter}
               </span>
-              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                allDone
-                  ? 'bg-sage-500 text-cream-50'
-                  : 'bg-sage-100 text-sage-700 border border-sage-500/25'
-              }">
-                ${allDone ? '★ Completed' : `${solvedCount} / ${campus.spots.length} Explored`}
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700">
+                ${solved} / ${campus.spots.length} Solved
               </span>
             </div>
-
-            <h3 class="font-display font-bold text-lg sm:text-xl text-ink-900">
+            <h3 class="font-display font-bold text-lg sm:text-xl text-walnut-900">
               ${campus.name}
             </h3>
-            <div class="text-[11px] font-semibold text-terracotta-600 mb-1.5">
-              ${campus.subtitle} &bull; ${campus.address}
-            </div>
-            <p class="text-xs text-ink-700 leading-relaxed line-clamp-2">
-              ${campus.summary}
-            </p>
+            <p class="text-[11px] font-semibold text-terracotta-600 mb-1.5">${campus.address}</p>
+            <p class="text-xs text-walnut-700 leading-relaxed">${campus.description}</p>
           </div>
-
-          <div class="mt-3 pt-2.5 border-t border-walnut-600/15 flex items-center justify-between text-xs font-bold text-sage-700">
-            <span>Explore ${campus.spots.length} School Areas</span>
-            <span>Enter Campus →</span>
+          <div class="mt-4 pt-3 border-t border-walnut-900/10 flex items-center justify-between text-xs font-extrabold text-sage-700">
+            <span>Explore 6 Campus Areas</span>
+            <span>&rarr;</span>
           </div>
         `;
 
-        card.addEventListener('click', () => {
-          audio.playPickup();
-          openCampusSelection(campus.id);
-        });
-
+        card.addEventListener('click', () => openCampusSelection(campus.id));
         container.appendChild(card);
       });
     }
 
-    function openCampusSelection(campusId) {
-      state.activeCampusId = campusId;
-      renderCampusSpotsScreen(campusId);
-      showScreen('screen-campus');
+    function loadSpotImage(spot) {
+      return new Promise((resolve) => {
+        if (appState.imageCache[spot.id]) {
+          resolve(appState.imageCache[spot.id]);
+          return;
+        }
+        // In sandboxed preview iframes (about:/blob:/data:), use built-in campus artwork immediately
+        const proto = window.location.protocol;
+        if (proto === 'about:' || proto === 'blob:' || proto === 'data:') {
+          const fallbackCanvas = generateCampusArtwork(spot.artStyle);
+          appState.imageCache[spot.id] = fallbackCanvas;
+          resolve(fallbackCanvas);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          appState.imageCache[spot.id] = img;
+          resolve(img);
+        };
+        img.onerror = () => {
+          const fallbackCanvas = generateCampusArtwork(spot.artStyle);
+          appState.imageCache[spot.id] = fallbackCanvas;
+          resolve(fallbackCanvas);
+        };
+        img.src = spot.imagePath;
+      });
     }
 
-    async function renderCampusSpotsScreen(campusId) {
+    function getSourcePreviewDataURL(source) {
+      if (source instanceof HTMLCanvasElement) {
+        return source.toDataURL('image/jpeg', 0.88);
+      }
+      const tmp = document.createElement('canvas');
+      tmp.width = 800;
+      tmp.height = 600;
+      tmp.getContext('2d').drawImage(source, 0, 0, 800, 600);
+      return tmp.toDataURL('image/jpeg', 0.88);
+    }
+
+    async function openCampusSelection(campusId) {
+      const currentToken = ++campusRenderToken;
+      appState.activeCampusId = campusId;
       const campus = CAMPUS_DATA.find((c) => c.id === campusId);
       if (!campus) return;
 
-      const solvedCount = campus.spots.filter((s) => state.completedSpots.has(s.id)).length;
+      const solvedCount = campus.spots.filter((s) => appState.completedSpots.has(s.id)).length;
       document.getElementById('campus-screen-tag').textContent = `Pin ${campus.pinLetter}`;
       document.getElementById('campus-screen-address').textContent = campus.address;
-      document.getElementById('campus-screen-title').textContent = campus.name;
-      document.getElementById('campus-screen-progress').textContent = `${solvedCount} / ${campus.spots.length} Spots Completed`;
+      document.getElementById('campus-screen-title').textContent = `${campus.name} (${campus.subtitle})`;
+      document.getElementById('campus-screen-progress').textContent =
+        `${solvedCount} / ${campus.spots.length} Areas Solved`;
+
+      showScreen('screen-campus');
 
       const grid = document.getElementById('campus-spots-grid');
       grid.innerHTML = '';
 
       for (const spot of campus.spots) {
-        const isSolved = state.completedSpots.has(spot.id);
         const source = await loadSpotImage(spot);
+        if (currentToken !== campusRenderToken) return;
         const previewSrc = getSourcePreviewDataURL(source);
+        const isSolved = appState.completedSpots.has(spot.id);
 
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
         card.className =
-          'polaroid-card bg-cream-50 rounded-3xl border-2 border-walnut-600/20 p-3.5 shadow-xs flex flex-col justify-between cursor-pointer';
+          'btn-cozy group text-left bg-cream-50 hover:bg-white rounded-3xl overflow-hidden border border-walnut-900/15 hover:border-sage-600/50 shadow-xs flex flex-col';
 
         card.innerHTML = `
-          <div>
-            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-3 border border-walnut-600/15 bg-cream-200">
-              <img src="${previewSrc}" alt="${spot.title}" class="w-full h-full object-cover" />
-              <div class="absolute top-2.5 right-2.5">
-                ${
-                  isSolved
-                    ? `<span class="px-2.5 py-1 rounded-full bg-sage-500 text-cream-50 font-bold text-[11px] shadow-sm">✓ Explored</span>`
-                    : `<span class="px-2.5 py-1 rounded-full bg-cream-50/95 text-ink-700 font-bold text-[11px] shadow-xs border border-walnut-600/15">15+ Pieces</span>`
-                }
-              </div>
-            </div>
-
-            <h3 class="font-display font-bold text-lg text-ink-900 leading-snug">
-              ${spot.title}
-            </h3>
-            <p class="text-xs text-ink-700 mt-1 line-clamp-2 leading-relaxed">
-              ${spot.description}
-            </p>
+          <div class="relative w-full aspect-[4/3] bg-cream-200 overflow-hidden">
+            <img src="${previewSrc}" alt="${spot.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            ${
+              isSolved
+                ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-sage-600 text-white text-xs font-extrabold shadow-md">✓ Solved</span>`
+                : `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-walnut-900/80 text-cream-50 text-[11px] font-bold backdrop-blur-xs">15 Pieces</span>`
+            }
           </div>
-
-          <div class="mt-3.5 pt-2.5 border-t border-walnut-600/15 flex items-center justify-between">
-            <span class="font-mono text-[11px] text-ink-500">${spot.imagePath}</span>
-            <span class="px-3 py-1 rounded-xl bg-terracotta-500 text-cream-50 font-bold text-xs">
-              ${isSolved ? 'Replay →' : 'Play Puzzle →'}
-            </span>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display font-bold text-lg text-walnut-900 group-hover:text-sage-700 transition-colors">
+                ${spot.title}
+              </h3>
+              <p class="text-xs text-walnut-700 mt-1 line-clamp-2 leading-relaxed">
+                ${spot.note}
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-walnut-900/10 flex items-center justify-between text-[11px]">
+              <span class="font-mono text-walnut-700/75">${spot.fileHint}</span>
+              <span class="font-extrabold text-terracotta-600">Play Puzzle &rarr;</span>
+            </div>
           </div>
         `;
 
-        card.addEventListener('click', () => {
-          audio.playPickup();
-          startPuzzle(campus.id, spot);
-        });
-
+        card.addEventListener('click', () => startPuzzleForSpot(spot));
         grid.appendChild(card);
       }
     }
 
-    async function startPuzzle(campusId, spot, customImg = null) {
-      state.activeCampusId = campusId;
-      state.activeSpot = spot;
-      state.customImage = customImg;
-      state.moves = 0;
-      state.seconds = 0;
-      state.isComplete = false;
-      state.boardFadeAlpha = 1;
+    async function startPuzzleForSpot(spot) {
+      appState.activeSpot = spot;
+      const campus = CAMPUS_DATA.find((c) => c.id === appState.activeCampusId);
 
-      const campus = CAMPUS_DATA.find((c) => c.id === campusId);
-      const diff = DIFFICULTIES[state.difficulty];
-      const totalPieces = diff.cols * diff.rows;
+      document.getElementById('puzzle-campus-label').textContent =
+        campus ? `${campus.name} • Pin ${campus.pinLetter}` : 'Custom Campus Photo';
+      document.getElementById('puzzle-spot-title').textContent = spot.title;
 
-      document.getElementById('puzzle-campus-pill').textContent = campus ? campus.name : 'Custom Photo';
-      document.getElementById('puzzle-spot-title').textContent = spot ? spot.title : 'Custom Campus Photo';
-      document.getElementById('stat-placed').textContent = `0/${totalPieces}`;
-      document.getElementById('stat-moves').textContent = '0';
-      document.getElementById('stat-timer').textContent = '00:00';
-
-      // Show puzzle screen BEFORE loading canvas so getBoundingClientRect() has real dimensions!
       showScreen('screen-puzzle');
 
-      const source = customImg || (await loadSpotImage(spot));
-      puzzleEngine.load(source, diff.cols, diff.rows);
-      startPuzzleTimer();
-    }
+      const source = await loadSpotImage(spot);
+      const totalPieces = appState.cols * appState.rows;
+      document.getElementById('puzzle-piece-progress').textContent = `0/${totalPieces}`;
 
-    function startPuzzleTimer() {
-      stopPuzzleTimer();
-      state.timerHandle = setInterval(() => {
-        if (state.isComplete) return;
-        state.seconds += 1;
-        const mins = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-        const secs = String(state.seconds % 60).padStart(2, '0');
-        document.getElementById('stat-timer').textContent = `${mins}:${secs}`;
+      // Reset & Start Timer
+      clearInterval(appState.timerInterval);
+      appState.timerSeconds = 0;
+      document.getElementById('puzzle-timer').textContent = '00:00';
+      appState.timerInterval = setInterval(() => {
+        appState.timerSeconds++;
+        document.getElementById('puzzle-timer').textContent = formatTime(appState.timerSeconds);
       }, 1000);
+
+      requestAnimationFrame(() => {
+        jigsaw.loadPuzzle(source, appState.cols, appState.rows);
+      });
     }
 
-    function stopPuzzleTimer() {
-      if (state.timerHandle) {
-        clearInterval(state.timerHandle);
-        state.timerHandle = null;
+    function handlePuzzleVictory() {
+      clearInterval(appState.timerInterval);
+      audio.playVictory();
+
+      const spot = appState.activeSpot;
+      if (!spot) return;
+
+      if (!spot.isCustom) {
+        appState.completedSpots.add(spot.id);
+        updateGlobalProgress();
       }
-    }
 
-    function onPieceSnapped() {
-      const placed = puzzleEngine.pieces.filter((p) => p.placed).length;
-      const total = puzzleEngine.pieces.length;
-      document.getElementById('stat-placed').textContent = `${placed}/${total}`;
+      const totalPieces = appState.cols * appState.rows;
+      document.getElementById('victory-spot-title').textContent = spot.title;
+      document.getElementById('victory-stats-line').textContent =
+        `Solved in ${formatTime(appState.timerSeconds)} • ${totalPieces} Pieces`;
+      document.getElementById('victory-note-text').textContent = spot.note;
 
-      if (placed === total && !state.isComplete) {
-        state.isComplete = true;
-        stopPuzzleTimer();
-        audio.playVictory();
-
-        if (state.activeSpot && !state.customImage) {
-          state.completedSpots.add(state.activeSpot.id);
-          saveProgress();
-          updateGlobalProgressUI();
-        }
-
-        setTimeout(() => openVictoryModal(), 450);
-      }
-    }
-
-    function openVictoryModal() {
-      const campus = CAMPUS_DATA.find((c) => c.id === state.activeCampusId);
-      const mins = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-      const secs = String(state.seconds % 60).padStart(2, '0');
-      const total = puzzleEngine.pieces.length;
-
-      document.getElementById('victory-stats-pill').textContent =
-        `${total} pcs • ${mins}:${secs} • ${state.moves} moves`;
-      document.getElementById('victory-preview-img').src =
-        getSourcePreviewDataURL(puzzleEngine.sourceImage);
-
-      if (state.customImage) {
-        document.getElementById('victory-spot-title').textContent = 'Custom Campus Memory';
-        document.getElementById('victory-campus-sub').textContent = campus ? campus.name : 'Tzu Chi University';
-        document.getElementById('victory-spot-desc').textContent =
-          'Your custom campus photograph was assembled seamlessly! You can upload another photo or explore the 18 school areas.';
-      } else if (state.activeSpot) {
-        document.getElementById('victory-spot-title').textContent = state.activeSpot.title;
-        document.getElementById('victory-campus-sub').textContent =
-          `${campus.name} • ${campus.address}`;
-        document.getElementById('victory-spot-desc').textContent = state.activeSpot.description;
+      const source = appState.imageCache[spot.id];
+      if (source) {
+        document.getElementById('victory-preview-img').src = getSourcePreviewDataURL(source);
       }
 
       document.getElementById('modal-victory').classList.remove('hidden');
     }
 
-    /**
-     * ==========================================================================
-     * 7. INITIALIZATION & EVENT LISTENERS
-     * ==========================================================================
-     */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadProgress();
-      puzzleEngine = new JigsawEngine('jigsaw-canvas');
-      renderMapCampusCards();
+    let appInitialized = false;
+    function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
 
-      // SVG Map Pin Clicks (A, B, C)
-      document.querySelectorAll('[data-select-campus]').forEach((pin) => {
-        pin.addEventListener('click', () => {
-          const campusId = pin.getAttribute('data-select-campus');
-          audio.playPickup();
-          openCampusSelection(campusId);
+      jigsaw = new JigsawEngine(
+        'jigsaw-canvas',
+        (placed, total, justSnapped) => {
+          document.getElementById('puzzle-piece-progress').textContent = `${placed}/${total}`;
+          if (justSnapped) audio.playSnap();
+        },
+        handlePuzzleVictory
+      );
+      jigsaw.onPickupCallback = () => audio.playPickup();
+
+      // Responsive Resize Observer for Jigsaw Canvas
+      const wrapper = document.getElementById('jigsaw-workspace-wrapper');
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          if (!document.getElementById('screen-puzzle').classList.contains('hidden')) {
+            jigsaw.resize();
+          }
+        });
+        ro.observe(wrapper);
+      }
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('screen-puzzle').classList.contains('hidden')) {
+          jigsaw.resize();
+        }
+      });
+
+      // Map Pin Click & Keyboard Handlers
+      document.querySelectorAll('.map-pin-group').forEach((pin) => {
+        const campusId = pin.getAttribute('data-campus');
+        pin.addEventListener('click', () => openCampusSelection(campusId));
+        pin.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCampusSelection(campusId);
+          }
         });
       });
 
-      // Top Header Brand & Navigation Buttons
-      document.getElementById('btn-home-logo').addEventListener('click', () => {
-        audio.playPickup();
-        showScreen('screen-map');
-      });
-
-      document.getElementById('btn-back-to-map').addEventListener('click', () => {
-        audio.playPickup();
-        showScreen('screen-map');
-      });
-
+      // Navigation Buttons
+      document.getElementById('btn-home-logo').addEventListener('click', () => showScreen('screen-map'));
+      document.getElementById('btn-back-to-map').addEventListener('click', () => showScreen('screen-map'));
       document.getElementById('btn-back-to-campus').addEventListener('click', () => {
-        audio.playPickup();
-        openCampusSelection(state.activeCampusId);
+        openCampusSelection(appState.activeCampusId);
       });
 
-      // Reset Progress
-      document.getElementById('btn-reset-progress').addEventListener('click', () => {
-        state.completedSpots.clear();
-        saveProgress();
-        renderMapCampusCards();
+      // Cozy BGM Toggle
+      document.getElementById('btn-toggle-bgm').addEventListener('click', () => {
+        const playing = audio.toggleBgm();
+        document.getElementById('bgm-icon').textContent = playing ? '🎶' : '🎵';
+        document.getElementById('bgm-label').textContent = playing ? 'Cozy BGM: On' : 'Cozy BGM: Off';
+      });
+
+      // Difficulty Switchers (15 Pieces vs 24 Pieces)
+      const btn15 = document.getElementById('btn-diff-15');
+      const btn24 = document.getElementById('btn-diff-24');
+
+      btn15.addEventListener('click', () => {
+        if (appState.cols === 5 && appState.rows === 3) return;
+        appState.cols = 5;
+        appState.rows = 3;
+        btn15.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sage-600 text-white shadow-2xs';
+        btn24.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-walnut-800 hover:text-walnut-900';
+        if (appState.activeSpot) startPuzzleForSpot(appState.activeSpot);
+      });
+
+      btn24.addEventListener('click', () => {
+        if (appState.cols === 6 && appState.rows === 4) return;
+        appState.cols = 6;
+        appState.rows = 4;
+        btn24.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sage-600 text-white shadow-2xs';
+        btn15.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-walnut-800 hover:text-walnut-900';
+        if (appState.activeSpot) startPuzzleForSpot(appState.activeSpot);
+      });
+
+      // Guide Toggle, Tidy Tray & Reshuffle
+      document.getElementById('btn-toggle-guide').addEventListener('click', (e) => {
+        jigsaw.showGuide = !jigsaw.showGuide;
+        e.currentTarget.textContent = jigsaw.showGuide ? '👁️ Guide: ON' : '🙈 Guide: OFF';
+        jigsaw.render();
+      });
+
+      document.getElementById('btn-tidy-tray').addEventListener('click', () => {
         audio.playTidy();
+        jigsaw.scatterPiecesInTray(true);
       });
 
-      // Difficulty Switcher (15 pcs vs 24 pcs)
-      document.querySelectorAll('.diff-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const diffKey = btn.getAttribute('data-diff');
-          if (!DIFFICULTIES[diffKey]) return;
-          state.difficulty = diffKey;
-
-          document.querySelectorAll('.diff-btn').forEach((b) => {
-            const active = b.getAttribute('data-diff') === diffKey;
-            b.className = active
-              ? 'diff-btn btn-cozy px-2.5 py-1 rounded-lg text-xs font-bold bg-sage-500 text-cream-50'
-              : 'diff-btn btn-cozy px-2.5 py-1 rounded-lg text-xs font-semibold text-ink-700 hover:bg-cream-200';
-          });
-
-          audio.playPickup();
-          startPuzzle(state.activeCampusId, state.activeSpot, state.customImage);
-        });
+      document.getElementById('btn-reshuffle').addEventListener('click', () => {
+        if (appState.activeSpot) startPuzzleForSpot(appState.activeSpot);
       });
 
-      // Peek Guide Toggle
-      document.getElementById('btn-toggle-ghost').addEventListener('click', () => {
-        state.ghostGuide = !state.ghostGuide;
-        audio.playPickup();
-        const btn = document.getElementById('btn-toggle-ghost');
-        document.getElementById('ghost-label').textContent = state.ghostGuide ? 'Peek Guide: ON' : 'Peek Guide: OFF';
-        btn.className = state.ghostGuide
-          ? 'btn-cozy px-2.5 py-1.5 rounded-xl bg-sage-500 text-cream-50 border border-sage-700 font-bold text-xs flex items-center gap-1'
-          : 'btn-cozy px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-walnut-600/25 text-ink-700 font-bold text-xs flex items-center gap-1';
-      });
-
-      // Shuffle Tray Button
-      document.getElementById('btn-tidy-pieces').addEventListener('click', () => {
-        if (puzzleEngine) puzzleEngine.tidyUnplacedPieces(true);
-      });
-
-      // Custom Photo Upload (from Campus Screen or Puzzle Screen)
-      const fileInput = document.getElementById('custom-photo-input');
-      const triggerUpload = () => {
-        audio.playPickup();
-        fileInput.value = '';
-        fileInput.click();
-      };
-      document.getElementById('btn-campus-custom-photo').addEventListener('click', triggerUpload);
-      document.getElementById('btn-puzzle-upload').addEventListener('click', triggerUpload);
-
-      fileInput.addEventListener('change', (e) => {
+      // Custom Photo Upload Handler
+      document.getElementById('input-custom-photo').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            startPuzzle(
-              state.activeCampusId,
-              { id: 'custom', title: file.name.replace(/\.[^/.]+$/, '') },
-              img
-            );
+            const customSpot = {
+              id: 'custom-' + Date.now(),
+              title: file.name.replace(/\.[^/.]+$/, ''),
+              note: 'Custom campus snapshot uploaded directly into the Tzu Chi University Jigsaw Explorer!',
+              isCustom: true
+            };
+            appState.imageCache[customSpot.id] = img;
+            startPuzzleForSpot(customSpot);
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
+        e.target.value = '';
       });
 
-      // Audio Toggles
-      document.getElementById('btn-toggle-music').addEventListener('click', () => {
-        const on = audio.toggleMusic();
-        document.getElementById('music-icon').textContent = on ? '🎵' : '🔇';
-        document.getElementById('music-label').textContent = on ? 'Cozy BGM: ON' : 'Cozy BGM: OFF';
-      });
-
-      document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
-        const on = audio.toggleSfx();
-        document.getElementById('sfx-icon').textContent = on ? '🔊' : '🔕';
-      });
-
-      // Photo Checklist Modal
-      document.getElementById('btn-photo-guide').addEventListener('click', () => {
-        audio.playPickup();
-        document.getElementById('modal-photo-guide').classList.remove('hidden');
-      });
-
-      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
-        });
-      });
-
-      // Victory Modal Navigation
+      // Victory Modal Buttons
       document.getElementById('btn-victory-areas').addEventListener('click', () => {
         document.getElementById('modal-victory').classList.add('hidden');
-        openCampusSelection(state.activeCampusId);
+        openCampusSelection(appState.activeCampusId);
       });
 
       document.getElementById('btn-victory-next').addEventListener('click', () => {
         document.getElementById('modal-victory').classList.add('hidden');
-        const campus = CAMPUS_DATA.find((c) => c.id === state.activeCampusId);
-        if (!campus) {
-          showScreen('screen-map');
+        const campus = CAMPUS_DATA.find((c) => c.id === appState.activeCampusId);
+        if (!campus || !appState.activeSpot) {
+          openCampusSelection(appState.activeCampusId);
           return;
         }
-        const currIdx = state.activeSpot
-          ? campus.spots.findIndex((s) => s.id === state.activeSpot.id)
-          : -1;
-        const nextSpot = campus.spots[(currIdx + 1) % campus.spots.length];
-        startPuzzle(campus.id, nextSpot);
+        const idx = campus.spots.findIndex((s) => s.id === appState.activeSpot.id);
+        const nextSpot = campus.spots[(idx + 1) % campus.spots.length];
+        startPuzzleForSpot(nextSpot);
       });
-    });
+
+      updateGlobalProgress();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+    window.addEventListener('load', initApp);
   </script>
 </body>
 </html>
