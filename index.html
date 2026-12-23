@@ -2256,7 +2256,7 @@
         card.innerHTML = `
           <div>
             <div class="relative aspect-[4/3] bg-cream-200 overflow-hidden">
-              <img id="thumb-${spot.id}" alt="${locSpot.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
+              <img id="thumb-${spot.id}" alt="${locSpot.title}" class="w-full h-full object-cover transition-all duration-300 hover:scale-105 ${isSolved ? '' : 'grayscale opacity-75'}" />
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl text-xs font-extrabold shadow-xs ${
                 isSolved
                   ? 'bg-sage-600 text-white'
